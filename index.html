@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Games"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stetson's Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon.png">
+<meta name="theme-color" content="#8fd3ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;min-height:100%;
+ background:radial-gradient(circle at 85% 12%,#fff6b0 0,#ffe16b 5%,transparent 16%),
+ linear-gradient(#7cc8ff,#bfe8ff 55%,#d9f4ff);overflow-x:hidden;-webkit-user-select:none;user-select:none;
+ padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 160px max(24px,env(safe-area-inset-left))}
+body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%}
+body:before{left:-20vw;bottom:-40vh;width:90vw;height:70vh;background:radial-gradient(circle at 50% 20%,#8fe07a,#4cb848)}
+body:after{right:-25vw;bottom:-45vh;width:95vw;height:70vh;background:radial-gradient(circle at 50% 20%,#7bd46a,#3a9e3c)}
+.cloud{position:fixed;z-index:-1;width:180px;height:60px;background:#fff;border-radius:60px;opacity:.9;animation:drift 60s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:80px;height:80px;left:25px;top:-40px}.cloud:after{width:100px;height:100px;left:70px;top:-55px}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(110vw)}}
+h1{text-align:center;color:#fff;font-size:clamp(40px,7vw,72px);font-weight:800;letter-spacing:1px;
+ text-shadow:0 4px 0 #2b7de9,0 8px 18px rgba(0,0,0,.25);margin:10px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;max-width:1100px;margin:0 auto}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+ aspect-ratio:1;border-radius:36px;text-decoration:none;color:#fff;overflow:hidden;
+ background:linear-gradient(160deg,var(--a),var(--b));
+ box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 30px rgba(0,0,0,.25),inset 0 -10px 20px rgba(0,0,0,.15);
+ transition:transform .12s;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:var(--d);-webkit-tap-highlight-color:transparent}
+.tile:before{content:"";position:absolute;left:8%;right:8%;top:5%;height:42%;border-radius:30px;
+ background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+.tile:active{transform:translateY(8px) scale(.97);box-shadow:0 2px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.2)}
+.art{margin-top:12px;font-size:clamp(80px,12vw,120px);line-height:1;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+.tile:nth-child(2n) .art{animation-delay:-1.5s}
+.name{line-height:1.1;font-size:clamp(22px,3vw,30px);font-weight:800;text-align:center;padding:0 12px;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+</style>
+</head>
+<body>
+<div class="cloud" style="top:12%;animation-duration:70s;animation-delay:-20s"></div>
+<div class="cloud" style="top:30%;transform:scale(.7);animation-duration:90s;animation-delay:-60s"></div>
+<h1>Stetson's Games</h1>
+<div class="grid">
+<a class="tile" href="treehouse/" style="--a:#ffb347;--b:#ff7a3d;--d:0.00s"><span class="art">🦉</span><span class="name">Pip&#x27;s Treehouse</span></a>
+<a class="tile" href="bubble-bay/" style="--a:#5ad1ff;--b:#2b7de9;--d:0.07s"><span class="art">🐠</span><span class="name">Bubble Bay</span></a>
+<a class="tile" href="sunny-patch/" style="--a:#9be15d;--b:#3aa54a;--d:0.14s"><span class="art">🌻</span><span class="name">Sunny Patch Farm</span></a>
+<a class="tile" href="yarn-hop/" style="--a:#ff8fc7;--b:#c94ad8;--d:0.21s"><span class="art">🧶</span><span class="name">Yarn Hop</span></a>
+<a class="tile" href="pebble-roll/" style="--a:#b59cff;--b:#5b5bd6;--d:0.28s"><span class="art">🔮</span><span class="name">Pebble Roll</span></a>
+<a class="tile" href="rocket-rodeo/" style="--a:#ffb347;--b:#e8513a;--d:0.35s"><span class="art">🚀</span><span class="name">Rocket Rodeo</span></a>
+</div>
+</body>
+</html>
