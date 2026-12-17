@@ -93,7 +93,7 @@ button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
   <div id="mid"><div id="lvname">Level 1</div><div id="bar"><div id="fill"></div></div></div>
   <div id="gemc"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 1 23 13 12 25 1 13Z" fill="#ff4f9a" stroke="#c22a6f" stroke-width="2" stroke-linejoin="round"/><path d="M12 1 16 13 12 25 8 13Z" fill="#ff8fc0"/></svg><span id="gemn">0</span></div>
 </div>
-<div id="hint" class="off"><b>Push your finger up to roll</b>Slide left and right to steer</div>
+<div id="hint" class="off"><b>Drag your finger to roll the ball</b>Any way you like: forward, sideways or diagonal</div>
 <div id="toast"></div>
 <div id="fade"></div>
 <div id="ov"><div class="card"><h2>Pebble Roll</h2><p>Loading the 3D world…</p></div></div>
@@ -708,12 +708,12 @@ function obstacles(t, dt) {
 function step(dt) {
   clock += dt; const t = clock;
   prevP.copy(ball.p);
-  const sens = 11 / Math.max(innerWidth, 320) * STEER[save.steer].m;
+  // the finger works like a trackball: drag in any direction and the ball rolls that way, keeping its momentum
+  const gain = 22 / Math.max(innerHeight, 320) * STEER[save.steer].m;
   const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
   const ky = (keys.ArrowUp || keys.KeyW || keys.Space ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
-  const steerD = input.dx * sens + kx * 6 * dt;
-  // pushing the finger up the screen rolls the ball forward; pulling back slows it
-  const push = -input.dy * (24 / Math.max(innerHeight, 320)) + ky * 9 * dt;
+  const side = input.dx * gain + kx * 9 * dt;
+  const push = -input.dy * gain + ky * 9 * dt;
   input.dx = 0; input.dy = 0;
   if (!ball.air) {
     frameAt(level, ball.s, BF);
@@ -723,7 +723,7 @@ function step(dt) {
     const sm = smpNear(level, ball.s);
     if (sm.loop) ball.vs = Math.max(ball.vs, 6.5);
     ball.vs = clamp(ball.vs, -3, vmax());
-    ball.d += steerD; ball.vd *= Math.exp(-3.5 * dt); ball.d += ball.vd * dt;
+    ball.vd = clamp((ball.vd + side) * Math.exp(-1.1 * dt), -6, 6); ball.d += ball.vd * dt;
     ball.s += ball.vs * dt;
     if (ball.s < 0) { ball.s = 0; ball.vs = 0; }
     const sm2 = smpNear(level, ball.s);
@@ -732,12 +732,12 @@ function step(dt) {
     frameAt(level, ball.s, BF);
     ball.p.copy(BF.p).addScaledVector(BF.r, ball.d).addScaledVector(BF.u, R); ball.lastY = ball.p.y; ball.si = Math.round(ball.s / DS);
     if (sm2.pad) { ball.air = true; ball.launched = true; ball.airT = 0; ball.v.copy(BF.f).multiplyScalar(JUMP_VZ).addScaledVector(BF.u, JUMP_VY); sfx.boing(); }
-    else if (!laneOK(sm2, ball.d)) { ball.air = true; ball.launched = false; ball.airT = 0; ball.v.copy(BF.f).multiplyScalar(ball.vs).addScaledVector(BF.r, ball.vd + clamp(steerD / dt, -6, 6) * .3); }
+    else if (!laneOK(sm2, ball.d)) { ball.air = true; ball.launched = false; ball.airT = 0; ball.v.copy(BF.f).multiplyScalar(ball.vs).addScaledVector(BF.r, ball.vd); }
   } else {
     ball.airT += dt;
     ball.v.y -= G * dt;
     ball.p.addScaledVector(ball.v, dt);
-    if (ball.launched) ball.p.addScaledVector(BF.r, steerD * .6);
+    if (ball.launched) { ball.v.addScaledVector(BF.r, side * .6); ball.v.addScaledVector(BF.f, push * .3); }
     // land back on the track
     const SMP = level.samples, j0 = Math.max(0, ball.si - 8), j1 = Math.min(SMP.length - 1, ball.si + 40);
     let bj = -1, bd = 1e9; for (let j = j0; j <= j1; j++) { const d2 = SMP[j].p.distanceToSquared(ball.p); if (d2 < bd) { bd = d2; bj = j; } }
@@ -813,7 +813,7 @@ function updCamera(dt, snap) {
     if (!ball.air && !inLoop) { camF.lerp(BF.f, k2).normalize(); camU.lerp(BF.u, k2).normalize(); }
     up = inLoop ? WUP : camU;
     const falling = ball.air && !ball.launched && ball.airT > .3;
-    if (inLoop) { tp.copy(ball.loopAt); tl.copy(ball.loopC).lerp(ball.p, .5); } else if (falling) tp.copy(camPos); else tp.copy(ball.p).addScaledVector(camF, -6.4).addScaledVector(camU, 2.6);
+    if (inLoop) { tp.copy(ball.loopAt); tl.copy(ball.loopC).lerp(ball.p, .5); } else if (falling) tp.copy(camPos); else tp.copy(ball.p).addScaledVector(camF, -6.6).addScaledVector(camU, 3.6);
     if (inLoop) {} else if (falling) tl.copy(ball.p); else tl.copy(ball.p).addScaledVector(camF, 5).addScaledVector(camU, .2);
   }
   const k = snap ? 1 : 1 - Math.exp(-7 * dt);
@@ -864,7 +864,7 @@ function menu() {
 }
 
 function steerBlock() {
-  return `<div class="steer"><div class="steerlab">Steering: <b id="stn">${STEER[save.steer].n}</b></div>
+  return `<div class="steer"><div class="steerlab">Drag sensitivity: <b id="stn">${STEER[save.steer].n}</b></div>
     <div class="steerrow"><button class="pm" id="stm" aria-label="Less steering">−</button><div class="pips">${STEER.map((x, i) => `<i class="${i <= save.steer ? 'on' : ''}"></i>`).join('')}</div><button class="pm" id="stp" aria-label="More steering">+</button></div>
     <div class="steerhint"><span>Gentle</span><span>Fast</span></div></div>`;
 }

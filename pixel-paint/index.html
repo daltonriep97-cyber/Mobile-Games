@@ -221,9 +221,9 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 const PACKS = [
   { id: 'first', name: 'First Colors', price: 0, size: 16, emoji: '🍎' },
   { id: 'pals', name: 'Animal Pals', price: 0, size: 18, emoji: '🐶' },
-  { id: 'go', name: 'Things That Go', price: 500, size: 20, emoji: '🚒' },
-  { id: 'dino', name: 'Dino Land', price: 750, size: 20, emoji: '🦕' },
-  { id: 'sea', name: 'Under the Sea', price: 1000, size: 22, emoji: '🐙' },
+  { id: 'go', name: 'Things That Go', price: 0, size: 20, emoji: '🚒' },
+  { id: 'dino', name: 'Dino Land', price: 0, size: 20, emoji: '🦕' },
+  { id: 'sea', name: 'Under the Sea', price: 0, size: 22, emoji: '🐙' },
 ];
 
 const PICTURES = [];
@@ -1387,7 +1387,7 @@ function renderStore() {
     row(sw, f.name, on ? 'Using it now' : own ? 'Yours! Tap to use' : 'For your finished pictures', on ? '✓ On' : own ? 'Use' : price(f.price), own || S.coins >= f.price,
       () => { if (own) { S.frame = f.id; save(); sfx.tap(); renderStore(); } else buy(f.price, () => { S.frames.push(f.id); S.frame = f.id; }); }, own);
   }
-  b.insertAdjacentHTML('beforeend', '<p style="text-align:center;color:var(--soft);font-weight:700">Earn coins by finishing pictures. New picture packs open from the gallery.</p>');
+  b.insertAdjacentHTML('beforeend', '<p style="text-align:center;color:var(--soft);font-weight:700">Earn coins by finishing pictures.</p>');
 }
 function buy(cost, fn) { if (S.coins < cost) return; S.coins -= cost; fn(); save(); sfx.coin(); renderStore(); updateTools(); }
 $('#storeBtn').onclick = () => { sfx.tap(); renderStore(); openModal('storeM'); };
