@@ -381,6 +381,9 @@ const balloonGeo=merge([col(TS(new THREE.SphereGeometry(1.6,20,14),1,1.2,1).tran
  col(T(new THREE.CylinderGeometry(.03,.03,2,4),0,1.2,0),0xffffff),col(T(new THREE.BoxGeometry(1,1.2,.6),0,-.1,0),0x2e9e4a),col(T(new THREE.CylinderGeometry(.18,.18,.3,10),.25,.6,0),0x222222)]);
 const balloonMat=vMat({roughness:.35});
 const ringGeo=new THREE.TorusGeometry(4.2,.45,14,40);
+const cloudGeo=merge([col(T(new THREE.SphereGeometry(2.6,16,12),0,0,0),0x6f7a8c),col(T(new THREE.SphereGeometry(2,16,12),2.4,-.4,.3),0x6f7a8c),col(T(new THREE.SphereGeometry(2.1,16,12),-2.3,-.3,-.2),0x6f7a8c),col(T(new THREE.SphereGeometry(1.6,14,10),.6,1.6,.4),0x7f8a9c),
+ col(T(new THREE.BoxGeometry(.35,2.4,.2),.4,-3.2,0,0,0,.35),0xffe14a),col(T(new THREE.BoxGeometry(.35,1.8,.2),-.1,-4.6,0,0,0,-.35),0xffe14a)]);
+const cloudMat=vMat({roughness:.9,emissive:0x221d00,emissiveIntensity:.3});
 const ringMat=new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xffa000,emissiveIntensity:.6,roughness:.3,metalness:.4});
 
 /* ---------------- particles ---------------- */
@@ -523,11 +526,11 @@ function placeDecor(k){const zA=-k*SEG,zB=-(k+1)*SEG;decorMeshes.forEach((m,mi)=
   m.setMatrixAt(m.userData.next,M4);m.userData.next=(m.userData.next+1)%DEC_N}m.instanceMatrix.needsUpdate=true})}
 function spawnTargets(k){
  const zA=-k*SEG,zB=-(k+1)*SEG;const types=WORLD_TARGETS[S.world];
- const distF=Math.min(1,k/12);
- const groups=4+Math.round(distF*3);
+ const distF=Math.min(1.6,-zA/WORLDS[S.world].finish);
+ const groups=4+Math.round(distF*4);
  for(let gI=0;gI<groups;gI++){
   const z0=lerp(zA,zB,(gI+Math.random()*.8)/groups);if(z0>-70)continue;
-  const ty=types[(Math.random()*types.length)|0];const x0=rnd(-34,34);
+  const heavy=S.world===4?'mrock':S.world===1?'ice':'boulder';const ty=Math.random()<distF*.35?heavy:types[(Math.random()*types.length)|0];const x0=rnd(-34,34);
   if(ty==='fence'){const n=3+(Math.random()*3|0);for(let i=0;i<n;i++)addTarget('fence',clamp(x0-n*3+i*6.2,-44,44),z0,0)}
   else if(ty==='hay'||ty==='crate'||ty==='barrel'||ty==='snowman'||ty==='pumpkin'||ty==='mrock'){const n=2+(Math.random()*3|0),row=Math.random()<.5;
    for(let i=0;i<n;i++)addTarget(ty,clamp(row?x0+i*3.6:x0+rnd(-2,2),-44,44),row?z0:z0-i*7,rnd(0,6.28))}
@@ -536,7 +539,9 @@ function spawnTargets(k){
   if(Math.random()<.7){const n=5+(Math.random()*4|0);for(let i=0;i<n;i++)addCoin(x0+Math.sin(i*.6)*2,2.6,z0+14+i*4.5)}
  }
  // fuel balloon(s)
- const nb=Math.random()<.65?1:2;for(let i=0;i<nb;i++){const z=rnd(zB+20,zA-20);if(z<-90)addBalloon(rnd(-36,36),rnd(9,22),z)}
+ const D=-zA/WORLDS[S.world].finish;const pb=Math.max(0,.75-.45*D-.06*S.world);if(Math.random()<pb){const z=rnd(zB+20,zA-20);if(z<-90)addBalloon(rnd(-36,36),rnd(9,22+D*10),z)}
+ // storm clouds (cost fuel + speed), more the further you go
+ const nc=Math.floor(rnd(0,1)+D*2.2+S.world*.3);for(let i=0;i<nc;i++){const z=rnd(zB+10,zA-10);if(z<-150)addCloud(rnd(-38,38),rnd(5,30),z)}
  // star ring
  if(Math.random()<.75){const z=rnd(zB+20,zA-20);if(z<-120){const x=rnd(-30,30),y=rnd(10,28);addRing(x,y,z);for(let i=1;i<=5;i++)addCoin(x,y,z+i*5)}}
  // high coin arcs
@@ -548,6 +553,7 @@ function addTarget(ty,x,z,ry){const T_=TARGET_TYPES[ty];const g=TARGET_TYPES[ty]
 function addCoin(x,y,z){if(!freeCoins.length)return;const gy=height(x,z);if(y<gy+2)y=gy+2.4;if(TH.water&&gy<0&&y<2.4)y=2.4;
  const i=freeCoins.pop();ents.push({t:'coin',coin:i,x,y,z,r:1.4,alive:true,ph:Math.random()*6})}
 function addBalloon(x,y,z){const m=new THREE.Mesh(balloonGeo,balloonMat);m.position.set(x,y-3,z);m.castShadow=true;scene.add(m);ents.push({t:'fuel',mesh:m,x,y:y+1,z,r:2.8,alive:true,ph:Math.random()*6})}
+function addCloud(x,y,z){const m=new THREE.Mesh(cloudGeo,cloudMat);m.position.set(x,y,z);m.rotation.y=rnd(0,6);scene.add(m);ents.push({t:'cloud',mesh:m,x,y,z,r:4.2,alive:true})}
 function addRing(x,y,z){const m=new THREE.Mesh(ringGeo,ringMat);m.position.set(x,y,z);scene.add(m);ents.push({t:'ring',mesh:m,x,y,z,r:4.2,alive:true})}
 function ensureSegs(z){const k0=Math.max(-1,Math.floor(-z/SEG)-1),k1=Math.floor(-z/SEG)+3;
  for(let k=k0;k<=k1;k++)if(!segs.has(k)){const gr=buildGround(k);scene.add(gr);segs.set(k,{ground:gr});placeDecor(k);if(k>=0&&phase!=='home'||k>=0&&segs.size>0)spawnTargets(k)}
@@ -677,15 +683,16 @@ function update(dt,time){
   const gy=height(rocket.position.x,rocket.position.z);const alt=rocket.position.y-gy;
   const floor=TH.water?Math.max(gy,-0.6):gy;
   if(phase==='fly'){
-   R.fuel-=dt;R.boostT=Math.max(0,R.boostT-dt);
-   const target=st.speed*(R.boostT>0?1.6:1);R.v=lerp(R.v,target,Math.min(1,dt*(R.boostT>0?3:1.2)));
+   const D=R.dist/WORLDS[S.world].finish;R.wind=1+Math.max(0,D-.4)*1.1+Math.max(0,D-1)*2.5;
+   R.fuel-=dt*R.wind;R.boostT=Math.max(0,R.boostT-dt);
+   const target=st.speed*(R.boostT>0?1.6:1)/(1+Math.max(0,D-.8)*.6);R.v=lerp(R.v,target,Math.min(1,dt*(R.boostT>0?3:1.2)));
    R.vy=lerp(R.vy,iy*15,Math.min(1,dt*3*(1+S.lv.fins*.15)));
    if(rocket.position.y-floor<2.6&&R.vy<0)R.vy*=.5;
    if(rocket.position.y-floor<2.2)rocket.position.y=floor+2.2;
    if(R.fuel<=0){phase='glide';msg('Out of fuel! Glide! 🪂',1.6);blip(400,.4,'triangle',.1,150);if(engGain)engGain.gain.setTargetAtTime(0,AC.currentTime,.3);placeBullseye()}
    fx(dt,R.boostT>0?2:1)
   }else{
-   const sink=st.sink*(iy<0?1+(-iy)*1.6:1-iy*.45)*(S.world===4?.6:1);R.vy=lerp(R.vy,-sink,Math.min(1,dt*2));R.v=lerp(R.v,st.speed*.55,dt*.25);
+   const sink=st.sink*(iy<0?1+(-iy)*1.6:1-iy*.45)*(S.world===4?.6:1);R.vy=lerp(R.vy,-sink,Math.min(1,dt*2));R.v=lerp(R.v,st.speed*.4,dt*.35);
    flame.visible=flameIn.visible=false;
    if(Math.random()<.3){TC.copy(smokeColor());emit(smoke,rocket.position.x,rocket.position.y,rocket.position.z+rocketLen*.5,0,0,0,1,.8,2.5,TC,0,.35)}
   }
@@ -726,9 +733,11 @@ function collide(st){const p=rocket.position;for(const e of ents){if(!e.alive)co
   if(Math.hypot(e.x-p.x,e.y-p.y,e.z-p.z)<e.r+.6){e.alive=false;freeCoin(e.coin);const v=Math.max(1,Math.round(3*st.cpm*2));R.coins+=v;coinSnd()}}
  else if(e.t==='target'){const dx=Math.abs(e.x-p.x);const hitR=e.r+.7;if(dx<hitR&&Math.abs(dz)<Math.max(1.5,R.v*.03)+e.r*.4&&p.y<e.y+e.r*.9+.6){
    e.alive=false;scene.remove(e.mesh);const T_=TARGET_TYPES[e.ty];const v=Math.round(T_.coins*(1+.13*S.lv.profit)*(1+handBonus())*(1+R.dist/1500));R.smashCoins+=v;R.smashed++;
-   burst(e.x,e.y-.5,e.z,T_.deb,30,9);thump(.55,700,.35);R.shake=Math.min(1,R.shake+.5);R.v*=1-st.smashLoss*T_.loss;$('smashTxt').textContent='💥 '+R.smashed;
+   burst(e.x,e.y-.5,e.z,T_.deb,30,9);thump(.55,700,.35);R.shake=Math.min(1,R.shake+.5);R.v*=1-Math.min(.6,st.smashLoss*T_.loss*(1+R.dist/WORLDS[S.world].finish*.8));$('smashTxt').textContent='💥 '+R.smashed;
    if(R.smashed%5===0)msg(['Smashing!','Yee-haw!','Boom!','Wow!'][(R.smashed/5|0)%4]+` 💥${R.smashed}`,.9)}}
- else if(e.t==='fuel'){if(Math.hypot(e.x-p.x,e.y-p.y,dz)<e.r+.6){e.alive=false;scene.remove(e.mesh);if(phase==='fly'){R.fuel=Math.min(st.fuel*1.25,R.fuel+2.2+st.fuel*.12)}else{R.vy=Math.max(R.vy,5)}msg('⛽ +FUEL!',.8);blip(520,.15,'triangle',.12,1040);TC.set(0xff4a4a);burst(e.x,e.y+2,e.z,[0xff4a4a,0xffffff],14,6)}}
+ else if(e.t==='fuel'){if(Math.hypot(e.x-p.x,e.y-p.y,dz)<e.r+.6){e.alive=false;scene.remove(e.mesh);const add=(1.2+st.fuel*.1)*Math.pow(.6,R.balloons||0);R.balloons=(R.balloons||0)+1;if(phase==='fly'){R.fuel=Math.min(st.fuel,R.fuel+add)}else R.coins+=5;msg(phase==='fly'?(add<1?'⛽ +a little fuel':'⛽ +FUEL!'):'🎈 +5',.8);blip(520,.15,'triangle',.12,1040);TC.set(0xff4a4a);burst(e.x,e.y+2,e.z,[0xff4a4a,0xffffff],14,6)}}
+ else if(e.t==='cloud'){if(Math.abs(dz)<4&&Math.hypot(e.x-p.x,(e.y-p.y)*1.4)<e.r){e.alive=false;const m=e.mesh;m.material=m.material.clone();m.material.transparent=true;let t=0;const f=()=>{t+=.06;m.material.opacity=.9*(1-t);m.scale.setScalar(1+t);if(t<1)requestAnimationFrame(f);else scene.remove(m)};f();
+   if(phase==='fly')R.fuel-=st.fuel*.12;R.v*=.82;R.shake=Math.min(1,R.shake+.6);thump(.5,300,.5);msg('⛈️ Storm cloud! -fuel',.9)}}
  else if(e.t==='ring'){if(Math.abs(dz)<2&&Math.hypot(e.x-p.x,e.y-p.y)<e.r){e.alive=false;R.boostT=Math.max(R.boostT,.9);R.coins+=Math.round(15*st.cpm*2);msg('⭐ STAR RING!',.9);tada();
    const m=e.mesh;let t=0;const anim=()=>{t+=.05;m.scale.setScalar(1+t*2);m.material.opacity=1-t;if(t<1)requestAnimationFrame(anim);else scene.remove(m)};m.material=m.material.clone();m.material.transparent=true;anim()}}}}
 function placeBullseye(){const st=R.st,p=rocket.position;const g=height(p.x,p.z);const alt=Math.max(2,p.y-Math.max(g,TH.water?-.6:-99));const t=alt/st.sink;const z=p.z-R.v*.75*t;let x=clamp(p.x+rnd(-14,14),-38,38);
@@ -764,7 +773,7 @@ function frame(){const dt=Math.min(.05,clock.getDelta());const time=clock.elapse
  requestAnimationFrame(frame)}
 window.__rr={ents:()=>ents,rocket,S,stats,estDist,get phase(){return phase},R:()=>R,input,update,render:()=>renderer.render(scene,camera),launch,save,refreshHome,resetWorld};
 resetWorld();refreshHome();setQuality();
-if(!S.flights)setTimeout(()=>modal(`<h2>🚀 Rocket Rodeo</h2><p>Tap <b>LAUNCH</b>, then <b>drag your finger</b> to steer.</p><p>💥 Smash hay rolls, fences and boulders<br>⛽ Grab fuel balloons<br>🎯 Land on the bullseye for double coins!</p><button class="btn green" data-m="close">Let's go!</button>`),300);
+if(!S.flights)setTimeout(()=>modal(`<h2>🚀 Rocket Rodeo</h2><p>Tap <b>LAUNCH</b>, then <b>drag your finger</b> to steer.</p><p>💥 Smash hay rolls, fences and boulders<br>⛽ Grab fuel balloons<br>⛈️ Dodge storm clouds<br>🎯 Land on the bullseye for double coins!</p><button class="btn green" data-m="close">Let's go!</button>`),300);
 requestAnimationFrame(frame);
 </script>
 <a id="hub-home" href="../" aria-label="All games" style="position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483647;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:24px;-webkit-tap-highlight-color:transparent">🏠</a></body>
