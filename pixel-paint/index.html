@@ -91,6 +91,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 .sw.sel{transform:translateY(-8px) scale(1.1)}
 .sw.sel:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--ink)}
 .sw.fin span{font-size:30px}
+.sw.eraser{--c:linear-gradient(180deg,#fff,#e9e4f7);font-size:34px}
+.sw.eraser:before{display:none}
 #coach{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:12px 20px;font-weight:800;font-size:19px;
   box-shadow:0 6px 18px rgba(80,60,160,.25);z-index:4;text-align:center;max-width:88%;pointer-events:none;transition:opacity .4s}
 #coach:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
@@ -168,6 +170,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
       <button class="tool" id="zIn" aria-label="Zoom in">➕</button>
       <button class="tool" id="zOut" aria-label="Zoom out">➖</button>
       <button class="tool" id="zFit" aria-label="Whole picture">🖼️</button>
+      <button class="tool" id="tUndo" aria-label="Undo">↩️<small>Undo</small></button>
+      <button class="tool" id="tRestart" aria-label="Start over">🔄<small>Start over</small></button>
     </div>
     <div id="coach">Tap a color, then tap the squares with that number!</div>
   </div>
@@ -862,7 +866,7 @@ let P = null, PR = null, sel = -1, view = { s: 30, ox: 0, oy: 0 }, dpr = 1, W = 
 let remaining = [], tilesFor = { s: 0, tiles: [] }, dirty = true, armed = null, ping = null, anim = null, fillQueue = [];
 
 function openPicture(id) {
-  P = PIC[id]; PR = progOf(id); sel = -1; armed = null; fillQueue = [];
+  P = PIC[id]; PR = progOf(id); sel = -1; armed = null; fillQueue = []; history = [];
   $('#pname').textContent = P.name;
   recount();
   sel = remaining.findIndex(n => n > 0);
@@ -881,8 +885,12 @@ function recount() {
 }
 function buildPalette() {
   const pal = $('#palette'); pal.innerHTML = '';
+  const er = document.createElement('button'); er.className = 'sw eraser'; er.id = 'eraser'; er.setAttribute('aria-label', 'Eraser');
+  er.innerHTML = '<span>🧽</span>';
+  er.onclick = () => { sel = ERASE; armed = null; sfx.tap(); updatePalette(); updateTools(); dirty = true; toast('Eraser! Tap squares to clear them 🧽'); };
+  pal.appendChild(er);
   P.colors.forEach((c, i) => {
-    const b = document.createElement('button'); b.className = 'sw'; b.style.setProperty('--c', c);
+    const b = document.createElement('button'); b.className = 'sw'; b.dataset.i = i; b.style.setProperty('--c', c);
     b.style.setProperty('--t', lum(c) > 165 ? '#3a3558' : '#fff');
     b.innerHTML = `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="rgba(120,100,200,.18)" stroke-width="5"/><circle class="ring" cx="42" cy="42" r="38" fill="none" stroke="#33b84a" stroke-width="5" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><span>${i + 1}</span>`;
     b.onclick = () => { sel = i; armed = null; sfx.tap(); updatePalette(); updateTools(); dirty = true; };
@@ -892,17 +900,19 @@ function buildPalette() {
 }
 function updatePalette() {
   const tot = P.colors.map(() => 0); P.cells.forEach(t => tot[t]++);
-  [...$('#palette').children].forEach((b, i) => {
+  $('#eraser').classList.toggle('sel', sel === ERASE);
+  [...$('#palette').querySelectorAll('.sw[data-i]')].forEach((b, i) => {
     const fin = remaining[i] === 0;
     b.classList.toggle('sel', i === sel); b.classList.toggle('fin', fin);
     b.querySelector('span').textContent = fin ? '✓' : i + 1;
     b.querySelector('.ring').setAttribute('stroke-dashoffset', 238.8 * (remaining[i] / tot[i]));
   });
-  const sb = $('#palette').children[sel];
+  const sb = sel === ERASE ? $('#eraser') : $('#palette').querySelectorAll('.sw[data-i]')[sel];
   if (sb && sb.scrollIntoView) sb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 }
 function updateTools() {
   $('#tBucket .n').textContent = S.bucket; $('#tBrush .n').textContent = S.brush;
+  $('#tUndo').style.opacity = history.length ? 1 : 0.5;
   $('#tBucket').classList.toggle('armed', armed === 'bucket'); $('#tBrush').classList.toggle('armed', armed === 'brush');
   setCoins();
 }
@@ -1029,11 +1039,30 @@ requestAnimationFrame(loop);
 
 /* ---------------- painting ---------------- */
 function setCell(i, c) { PR.st = PR.st.slice(0, i) + String.fromCharCode(97 + c) + PR.st.slice(i + 1); }
-let stroke = null;
+let stroke = null, history = [];
+const ERASE = -2;
+function snap(refund) { return { st: PR.st, order: PR.order.slice(), refund }; }
+function pushHistory(h) { history.push(h); if (history.length > 60) history.shift(); updateTools(); }
+function restore(h) { PR.st = h.st; PR.order = h.order.slice(); recount(); updatePalette(); dirty = true; save(); }
+function undo() {
+  while (fillQueue.length) stepFill();
+  const h = history.pop();
+  if (!h) { toast('Nothing to undo yet!'); return; }
+  restore(h);
+  if (h.refund) S[h.refund]++;
+  sfx.tap(); updateTools(); save();
+}
 function paintCell(i, color, opts) {
   const t = P.cells[i], c = PR.st.charCodeAt(i) - 97;
+  if (color === ERASE) {
+    if (c < 0) return false;
+    if (stroke) stroke.changed = true;
+    PR.st = PR.st.slice(0, i) + '.' + PR.st.slice(i + 1);
+    if (c === t) { const k = PR.order.lastIndexOf(i); if (k >= 0) PR.order.splice(k, 1); }
+    dirty = true; afterPaint(); return true;
+  }
   if (c === t || c === color) return false;
-  if (stroke && !opts) stroke.cells.push([i, c]);
+  if (stroke && !opts) stroke.changed = true;
   setCell(i, color);
   if (color === t) {
     PR.order.push(i); remaining[t]--;
@@ -1091,7 +1120,7 @@ function useBucket(i) {
   }
   const todo = out.filter(k => PR.st.charCodeAt(k) - 97 !== t);
   if (!todo.length) { toast('That part is already colored!'); return false; }
-  fillQueue.push(...todo.map(k => [k, t])); sfx.magic(); return true;
+  pushHistory(snap('bucket')); fillQueue.push(...todo.map(k => [k, t])); sfx.magic(); return true;
 }
 function useBrush(i) {
   const cx = i % P.w, cy = (i / P.w) | 0, todo = [];
@@ -1101,7 +1130,7 @@ function useBrush(i) {
   }
   if (!todo.length) { toast('All done there already!'); return false; }
   todo.sort((a, b) => Math.hypot(a % P.w - cx, (a / P.w | 0) - cy) - Math.hypot(b % P.w - cx, (b / P.w | 0) - cy));
-  fillQueue.push(...todo.map(k => [k, P.cells[k]])); sfx.magic(); return true;
+  pushHistory(snap('brush')); fillQueue.push(...todo.map(k => [k, P.cells[k]])); sfx.magic(); return true;
 }
 function stepFill() {
   const n = Math.max(2, Math.ceil(fillQueue.length / 14));
@@ -1137,6 +1166,8 @@ $('#tBrush').onclick = () => {
   armed = armed === 'brush' ? null : 'brush'; updateTools(); if (armed) toast('Tap a spot to paint it! 🖌️');
 };
 $('#tFind').onclick = findOne;
+$('#tUndo').onclick = undo;
+$('#tRestart').onclick = () => { sfx.tap(); confirmBox('Start this picture over?', 'All the colors on ' + P.name + ' will be cleared.', () => { const id = P.id; delete S.prog[id]; save(true); openPicture(id); toast('Fresh page! 🎨'); }); };
 $('#zIn').onclick = () => { sfx.tap(); const s0 = { ...view }; zoomAt(1.5, W / 2, H / 2); const to = { ...view }; view = s0; animateView(to, 250); };
 $('#zOut').onclick = () => { sfx.tap(); const s0 = { ...view }; zoomAt(1 / 1.5, W / 2, H / 2); const to = { ...view }; view = s0; animateView(to, 250); };
 $('#zFit').onclick = () => { sfx.tap(); fit(false); };
@@ -1158,12 +1189,12 @@ cv.addEventListener('pointerdown', e => {
       if (ok) { S[armed]--; save(); }
       armed = null; updateTools(); stroke = null; return;
     }
-    stroke = { t0: performance.now(), cells: [], order: PR.order.length };
+    stroke = { t0: performance.now(), snap: snap(), changed: false };
     lastPt = [x, y];
-    if (i >= 0 && sel >= 0) paintCell(i, sel);
+    if (i >= 0 && sel !== -1) paintCell(i, sel);
     else if (sel < 0) toast('Pick a color at the bottom first! 🎨');
   } else if (ptrs.size === 2) {
-    if (stroke && (performance.now() - stroke.t0 < 350 || stroke.cells.length <= 3)) undoStroke(stroke);
+    if (stroke && stroke.changed) { if (performance.now() - stroke.t0 < 350) restore(stroke.snap); else pushHistory(stroke.snap); }
     stroke = null;
     const [a, b] = [...ptrs.values()];
     gesture = { mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dist: Math.hypot(a[0] - b[0], a[1] - b[1]) };
@@ -1180,7 +1211,7 @@ cv.addEventListener('pointermove', e => {
     view.ox += (mid[0] - gesture.mid[0]) * sp; view.oy += (mid[1] - gesture.mid[1]) * sp;
     if (gesture.dist > 10) zoomAt(Math.pow(dist / gesture.dist, sp), mid[0], mid[1]);
     clampView(); gesture.mid = mid; gesture.dist = dist; anim = null;
-  } else if (ptrs.size === 1 && stroke && sel >= 0) {
+  } else if (ptrs.size === 1 && stroke && sel !== -1) {
     const [x, y] = local(e), [lx, ly] = lastPt;
     const steps = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (view.s / 3)));
     for (let k = 1; k <= steps; k++) { const i = cellAt(lx + (x - lx) * k / steps, ly + (y - ly) * k / steps); if (i >= 0) paintCell(i, sel); }
@@ -1190,15 +1221,10 @@ cv.addEventListener('pointermove', e => {
 function up(e) {
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) gesture = null;
-  if (ptrs.size === 0) stroke = null;
+  if (ptrs.size === 0) { if (stroke && stroke.changed) pushHistory(stroke.snap); stroke = null; }
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = local(e); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, x, y); }, { passive: false });
-function undoStroke(st) {
-  for (let j = st.cells.length - 1; j >= 0; j--) { const [i, c] = st.cells[j]; PR.st = PR.st.slice(0, i) + (c < 0 ? '.' : String.fromCharCode(97 + c)) + PR.st.slice(i + 1); }
-  PR.order.length = Math.min(PR.order.length, st.order);
-  recount(); updatePalette(); dirty = true;
-}
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------------- finish: 3D block sculpture builds itself in the order it was painted ---------------- */
