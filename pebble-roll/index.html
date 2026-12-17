@@ -718,6 +718,8 @@ function step(dt) {
   if (!ball.air) {
     frameAt(level, ball.s, BF);
     ball.vs += push;
+    // just holding a finger on the screen slowly speeds the ball up
+    if (input.down && ball.vs < vmax() * .75) ball.vs = Math.min(vmax() * .75, ball.vs + 1.6 * dt);
     ball.vs *= Math.exp(-.4 * dt);
     if (Math.abs(BF.f.y) < .6) ball.vs -= G * .5 * BF.f.y * dt;
     const sm = smpNear(level, ball.s);
