@@ -218,36 +218,40 @@ const ITEMS=[
   {id:'gold',a:0,k:'tank',sp:'gold',x:170,y:1570,cost:0},
   {id:'c0',a:0,k:'counter',x:300,y:1920,cost:0},
   {id:'clown',a:0,k:'tank',sp:'clown',x:450,y:1570,cost:40},
-  {id:'bucket',a:0,k:'up',up:'carry',x:620,y:1800,cost:50,label:'Big bucket',sub:'Carry 5 more fish'},
-  {id:'seal',a:0,k:'up',up:'seal',x:935,y:1700,cost:60,label:'Helper seal',sub:'Catches fish for you'},
+  {id:'bucket',a:0,k:'up',up:'carry',x:620,y:1800,cost:100,label:'Big bucket',sub:'Carry 10 more fish'},
+  {id:'seal',a:0,k:'up',up:'seal',x:935,y:1700,cost:40,label:'Helper seal',sub:'Catches fish for you'},
   {id:'tcap0a',a:0,k:'up',up:'tank',x:790,y:1800,cost:75,label:'Bigger tanks',sub:'Each tank holds 20'},
   {id:'plant',a:0,k:'decor',d:'plant',x:790,y:1965,cost:40,label:'Sea plant',sub:'Customers tip +1'},
   {id:'angel',a:0,k:'tank',sp:'angel',x:730,y:1570,cost:100},
-  {id:'seller0',a:0,k:'up',up:'seller',x:120,y:2040,cost:100,label:'Hire a fish seller',sub:'Works this till'},
+  {id:'seller0',a:0,k:'up',up:'seller',x:90,y:1830,cost:50,label:'Hire a fish seller',sub:'Works this till'},
   {id:'scap0a',a:0,k:'up',up:'sealcap',req:'seal',x:935,y:1840,cost:120,label:'Seal basket',sub:'Seal holds 10 fish'},
   {id:'tcap0b',a:0,k:'up',up:'tank',req:'tcap0a',x:790,y:1800,cost:150,label:'Huge tanks',sub:'Each tank holds 40'},
   {id:'scap0b',a:0,k:'up',up:'sealcap',req:'scap0a',x:935,y:1840,cost:240,label:'Big seal basket',sub:'Seal holds 20 fish'},
+  {id:'carrier0',a:0,k:'up',up:'carrier',req:'seal',x:935,y:1980,cost:150,label:'Hire a fish carrier',sub:'Moves seal fish to tanks'},
   {id:'gate1',a:0,k:'gate',opens:1,x:450,y:1460,cost:500,label:'Expand: Coral Room'},
   // Coral Room (y 700-1400)
   {id:'c1',a:1,k:'counter',x:300,y:1220,cost:150,label:'New counter'},
   {id:'puffer',a:1,k:'tank',sp:'puffer',x:170,y:870,cost:200},
-  {id:'seal1',a:1,k:'up',up:'seal',x:935,y:1000,cost:150,label:'Helper seal',sub:'Catches fish for you'},
+  {id:'seal1',a:1,k:'up',up:'seal',x:935,y:1000,cost:80,label:'Helper seal',sub:'Catches fish for you'},
   {id:'shoes',a:1,k:'up',up:'speed',x:620,y:1100,cost:150,label:'Fast flippers',sub:'Walk faster'},
   {id:'tcap1a',a:1,k:'up',up:'tank',x:790,y:1100,cost:150,label:'Bigger tanks',sub:'Each tank holds 20'},
   {id:'arch',a:1,k:'decor',d:'arch',x:730,y:880,cost:200,label:'Coral arch',sub:'Customers tip +1'},
-  {id:'penguin',a:1,k:'up',up:'penguin',x:120,y:1340,cost:200,label:'Hire a penguin seller',sub:'Works this till'},
+  {id:'penguin',a:1,k:'up',up:'penguin',x:90,y:1130,cost:100,label:'Hire a penguin seller',sub:'Works this till'},
   {id:'scap1a',a:1,k:'up',up:'sealcap',req:'seal1',x:935,y:1140,cost:250,label:'Seal basket',sub:'Seal holds 10 fish'},
   {id:'seahorse',a:1,k:'tank',sp:'seahorse',x:450,y:870,cost:300},
   {id:'tcap1b',a:1,k:'up',up:'tank',req:'tcap1a',x:790,y:1100,cost:300,label:'Huge tanks',sub:'Each tank holds 40'},
   {id:'scap1b',a:1,k:'up',up:'sealcap',req:'scap1a',x:935,y:1140,cost:500,label:'Big seal basket',sub:'Seal holds 20 fish'},
+  {id:'bucketM',a:1,k:'up',up:'carry',x:620,y:1300,cost:300,label:'Bigger bucket',sub:'Carry 10 more fish'},
+  {id:'carrier1',a:1,k:'up',up:'carrier',req:'seal1',x:935,y:1280,cost:300,label:'Hire a fish carrier',sub:'Moves seal fish to tanks'},
   {id:'gate2',a:1,k:'gate',opens:2,x:450,y:760,cost:1000,label:'Expand: Deep Sea Hall'},
   // Deep Sea Hall (y 0-700)
   {id:'c2',a:2,k:'counter',x:300,y:520,cost:300,label:'New counter'},
   {id:'jelly',a:2,k:'tank',sp:'jelly',x:170,y:170,cost:400},
-  {id:'seal2',a:2,k:'up',up:'seal',x:935,y:300,cost:300,label:'Helper seal',sub:'Catches fish for you'},
+  {id:'seal2',a:2,k:'up',up:'seal',x:935,y:300,cost:150,label:'Helper seal',sub:'Catches fish for you'},
   {id:'tcap2a',a:2,k:'up',up:'tank',x:790,y:400,cost:300,label:'Bigger tanks',sub:'Each tank holds 20'},
-  {id:'bucket2',a:2,k:'up',up:'carry2',x:620,y:400,cost:400,label:'Giant bucket',sub:'Carry 5 more fish'},
-  {id:'seller2',a:2,k:'up',up:'seller',x:120,y:640,cost:400,label:'Hire a fish seller',sub:'Works this till'},
+  {id:'bucket2',a:2,k:'up',up:'carry2',x:620,y:400,cost:600,label:'Giant bucket',sub:'Carry 10 more fish'},
+  {id:'carrier2',a:2,k:'up',up:'carrier',req:'seal2',x:935,y:580,cost:500,label:'Hire a fish carrier',sub:'Moves seal fish to tanks'},
+  {id:'seller2',a:2,k:'up',up:'seller',x:90,y:430,cost:200,label:'Hire a fish seller',sub:'Works this till'},
   {id:'whale',a:2,k:'decor',d:'whale',x:790,y:615,cost:400,label:'Whale statue',sub:'Customers tip +2'},
   {id:'scap2a',a:2,k:'up',up:'sealcap',req:'seal2',x:935,y:440,cost:500,label:'Seal basket',sub:'Seal holds 10 fish'},
   {id:'octo',a:2,k:'tank',sp:'octo',x:450,y:170,cost:600},
@@ -258,13 +262,13 @@ const ITEMS=[
 const BY={};ITEMS.forEach(i=>BY[i.id]=i);
 const DECOR={plant:{w:70,h:50,tip:1},arch:{w:150,h:40,tip:1},whale:{w:160,h:60,tip:2}};
 const TANK_SHOW=12;
-const SEAL_ID=['seal','seal1','seal2'],SELLER={c0:'seller0',c1:'penguin',c2:'seller2'};
+const SEAL_ID=['seal','seal1','seal2'],CARRIER_ID=['carrier0','carrier1','carrier2'],carrierRT={},SELLER={c0:'seller0',c1:'penguin',c2:'seller2'};
 const sealPos=a=>[1040,AREAS[a].y0+300];
 ITEMS.forEach(i=>{
   if(i.k==='counter'){
-    i.slots=[[i.x,i.y-78],[i.x-80,i.y-84],[i.x-160,i.y-90],[i.x-240,i.y-96]];
+    i.slots=[[i.x,i.y+78],[i.x-80,i.y+84],[i.x-160,i.y+90],[i.x-240,i.y+96]];i.side=[i.x-170,i.y];
     i.door=[-70,AREAS[i.a].y0+330];
-    i.pile=[i.x+150,i.y+62];
+    i.pile=[i.x+150,i.y-70];
   }
 });
 
@@ -286,7 +290,7 @@ const built=id=>!!S.built[id];
 const areaOpen=a=>a===0||ITEMS.some(i=>i.k==='gate'&&i.opens===a&&built(i.id));
 const tankCap=a=>built('tcap'+a+'b')?40:built('tcap'+a+'a')?20:10;
 const sealCap=a=>built('scap'+a+'b')?20:built('scap'+a+'a')?10:5;
-const carryCap=()=>(built('bucket2')?15:built('bucket')?10:5)+level()-1;
+const carryCap=()=>10+10*['bucket','bucketM','bucket2'].filter(built).length+level()-1;
 const lockedLvl=it=>it.k==='tank'&&level()<SP[it.sp].lvl?SP[it.sp].lvl:0;
 const joyFull=()=>100-(S.sens||5)*8.5, joyDead=()=>Math.max(3,10-(S.sens||5)*.7);
 const speed=()=>(built('shoes')?340:260)*(0.5+(S.sens||5)*0.1);
@@ -769,14 +773,15 @@ function syncItems(){
     if(!built(it.id)||itemMesh[it.id])return;
     let g=null;
     if(it.k==='tank'){g=makeTank(it);tankRT[it.id]=g;if(S.stock[it.id]===undefined)S.stock[it.id]=it.id==='gold'?3:0}
-    else if(it.k==='counter'){g=makeCounter(it);makePile(it)}
+    else if(it.k==='counter'){g=makeCounter(it);g.rotation.y=Math.PI;makePile(it)}
     else if(it.k==='decor')g=makeDecor(it.d);
     else if(it.up==='seal'){g=makeSeal();const rt=sealRT[it.a]||(sealRT[it.a]={t:0});rt.g=g;rt.stack=[];rt.lab=makeLabel([{t:'0/5',size:44}],.3);rt.lab.position.y=1.0;g.add(rt.lab)}
     else if(it.up==='penguin'){g=makePenguin()}
+    else if(it.up==='carrier'){g=makePerson('#3fae6a','#f1c27d','#3b2a1e',true);const p=sealPos(it.a);carrierRT[it.a]={x:p[0]-150,y:p[1]+40,carry:[],g,stack:[]};world.add(g);itemMesh[it.id]=g;if(loaded)popIn(g);return}
     else if(it.up==='seller'){g=makePerson(it.a===0?'#2aa6d6':'#5a6fe0','#ffd9b8',it.a===0?'#a0522d':'#1d1d1d',true);g.userData.seller=1}
     if(!g){itemMesh[it.id]=true;return}
     const c=BY['c'+it.a];
-    const pos=it.up==='seal'?sealPos(it.a):(it.up==='penguin'||it.up==='seller')?[c.x,c.y+78]:[it.x,it.y];
+    const pos=it.up==='seal'?sealPos(it.a):(it.up==='penguin'||it.up==='seller')?[c.x,c.y-78]:[it.x,it.y];
     g.position.copy(wpos(pos[0],pos[1]));
     if(it.k==='tank')g.position.z=it.y*K;
     world.add(g);itemMesh[it.id]=g;
@@ -827,6 +832,7 @@ function makePad(it){
   else if(it.k==='decor'){icon=makeDecor(it.d);icon.scale.setScalar(.45)}
   else if(it.up==='seal'){icon=makeSeal();icon.scale.setScalar(.9)}
   else if(it.up==='penguin'){icon=makePenguin();icon.scale.setScalar(.9)}
+  else if(it.up==='carrier'){icon=makePerson('#3fae6a','#f1c27d','#3b2a1e',true);icon.scale.setScalar(.8)}
   else if(it.up==='seller'){icon=makePerson(it.a===0?'#2aa6d6':'#5a6fe0','#ffd9b8',it.a===0?'#a0522d':'#1d1d1d',true);icon.scale.setScalar(.8)}
   else if(it.up==='tank'){icon=new THREE.Group();icon.add(part(RB(.6,.36,.32,.04),WATER,[0,0,0],null,null,false));icon.add(part(RB(.62,.06,.34,.02),M('#455a6e'),[0,.2,0]));const f=makeFish('gold');f.scale.setScalar(.6);icon.add(f);const f2=makeFish('clown');f2.scale.setScalar(.5);f2.position.set(.15,-.08,.05);icon.add(f2);if(it.req)icon.scale.setScalar(1.3)}
   else if(it.up==='sealcap'){icon=new THREE.Group();icon.add(part(new THREE.CylinderGeometry(.2,.15,.22,20),M('#e0b25c',{roughness:.8}),[0,0,0]));for(let k=0;k<3;k++){const f=makeFish(['gold','clown','angel'][k]);f.scale.setScalar(.45);f.position.set((k-1)*.1,.14,0);f.rotation.z=.6;icon.add(f)}if(it.req)icon.scale.setScalar(1.3)}
@@ -966,7 +972,7 @@ function update(dt){
     for(const f of seaFish){const d=D(P.x,P.y,f.x,f.y);if(d<bd){bd=d;best=f}}
     if(best){
       if(S.carry.length<carryCap()){
-        catchTarget=best;best.prog+=dt/SP[best.sp].catch;
+        catchTarget=best;best.prog+=dt/(SP[best.sp].catch*.6);
         if(best.prog>=1){
           S.carry.push(best.sp);S.book[best.sp]=1;sfx.catch();addXP(2,best.x,best.y);
           spawnSplash(best.x,best.y);
@@ -1007,7 +1013,9 @@ function update(dt){
       const ts=tanksIn(a);
       if(ts.length&&basket.length<sealCap(a)){
         ts.sort((x,y)=>((S.stock[x.id]||0)+basket.filter(f=>f===x.sp).length)-((S.stock[y.id]||0)+basket.filter(f=>f===y.sp).length));
-        basket.push(ts[0].sp);S.book[ts[0].sp]=1;rt.jump=1;
+        rt.n=(rt.n||0)+1;rt.jump=1;
+        if(rt.n%4===0){const q=sealPos(a);addText('Yum!',q[0],q[1],'#8a9bb0')}
+        else{basket.push(ts[0].sp);S.book[ts[0].sp]=1}
       }
     }
     const sp_=sealPos(a);rt.give=(rt.give||0)-dt;
@@ -1015,6 +1023,25 @@ function update(dt){
       const f=basket.pop();S.carry.push(f);rt.give=.08;sfx.drop();addXP(2,P.x,P.y);
       addFly(f,wpos(sp_[0],sp_[1],.6),null,.3,'toPlayer');
       if(S.tip===0)S.tip=1;
+    }
+  }
+  /* ----- fish carriers: take fish from the seal's basket to the right tanks ----- */
+  for(let a=0;a<3;a++){
+    const rt=carrierRT[a];if(!rt||!built(CARRIER_ID[a]))continue;
+    const basket=S.sealFish[a],sp_=sealPos(a);rt.walking=false;
+    if(!rt.carry.length){
+      if(basket.length){
+        if(moveTo(rt,sp_[0]-110,sp_[1],170,dt)){
+          for(let k=0;k<5&&basket.length;k++){const f=basket.pop();rt.n=(rt.n||0)+1;if(rt.n%5===0){addText('Snack!',rt.x,rt.y,'#3fae6a')}else rt.carry.push(f)}
+        }
+      }else moveTo(rt,sp_[0]-150,sp_[1]+40,120,dt);
+    }else{
+      const t=tanksIn(a).find(t=>rt.carry.includes(t.sp)&&(S.stock[t.id]||0)<tankCap(a));
+      if(t){
+        if(moveTo(rt,t.x,t.y+75,170,dt)){
+          while(rt.carry.includes(t.sp)&&(S.stock[t.id]||0)<tankCap(a)){rt.carry.splice(rt.carry.indexOf(t.sp),1);S.stock[t.id]=(S.stock[t.id]||0)+1;addFly(t.sp,wpos(rt.x,rt.y,1.2),wpos(t.x,t.y,1.0),.3)}
+        }
+      }
     }
   }
   /* ----- customers ----- */
@@ -1033,16 +1060,20 @@ function update(dt){
       cu.wait+=dt;cu.dirx=0;cu.diry=-1;
       if(cu.wait>.5&&(S.stock[cu.tank]||0)>0){
         S.stock[cu.tank]--;cu.got++;cu.wait=0;
-        if(cu.got>=cu.n){cu.state='toQueue';(queues[c.id]||(queues[c.id]=[])).push(cu);cu.state='queue'}
+        if(cu.got>=cu.n){cu.state='toSide'}
       }
       setBubble(cu,(S.stock[cu.tank]||0)>0||cu.wait<1?null:'?','#ff3d7f');
+    }else if(cu.state==='toSide'){
+      setBubble(cu,null);
+      if(moveTo(cu,c.side[0],c.side[1],130,dt)){(queues[c.id]||(queues[c.id]=[])).push(cu);cu.state='queue'}
     }else if(cu.state==='queue'){
       const q=queues[c.id],i=q.indexOf(cu),s=c.slots[Math.min(i,c.slots.length-1)];
       cu.arrived=moveTo(cu,s[0],s[1]+(i>=c.slots.length?20*(i-c.slots.length+1):0),130,dt);
-      if(cu.arrived){cu.dirx=0;cu.diry=1}
+      if(cu.arrived){cu.dirx=0;cu.diry=-1}
       setBubble(cu,i===0&&cu.arrived?'x'+cu.n:null);
     }else if(cu.state==='leave'){
-      if(moveTo(cu,c.door[0],c.door[1],140,dt)){cu.dead=true}
+      if(!cu.passed){if(moveTo(cu,c.side[0],c.side[1]+20,140,dt))cu.passed=1}
+      else if(moveTo(cu,c.door[0],c.door[1],140,dt)){cu.dead=true}
     }
     cu.g.userData.bag.visible=cu.got>0;
   }
@@ -1050,15 +1081,15 @@ function update(dt){
   for(const cid in queues){
     const c=BY[cid],q=queues[cid],f=q[0];
     if(!f||!f.arrived)continue;
-    const playerAt=Math.abs(P.x-c.x)<130&&P.y>c.y+24&&P.y<c.y+150;
+    const playerAt=Math.abs(P.x-c.x)<130&&P.y<c.y-24&&P.y>c.y-150;
     const helper=built(SELLER[cid]);
     if(playerAt||helper){
-      f.pay=(f.pay||0)+dt;
+      f.pay=(f.pay||0)+dt*(playerAt?1:.8);
       if(f.pay>.55){
-        const pay=SP[f.sp].price*f.n+tipsBonus();
+        const full=SP[f.sp].price*f.n+tipsBonus(),cut=playerAt?0:Math.max(1,Math.round(full*.3)),pay=full-cut;
         S.piles[cid]=(S.piles[cid]||0)+pay;sfx.ring();
         for(let j=0;j<Math.min(6,pay);j++)addCoinArc(wpos(c.x+60,c.y,1.1),wpos(c.pile[0]+(Math.random()-.5)*30,c.pile[1]+(Math.random()-.5)*20,.1),.45+j*.05);
-        addText('+'+pay,c.x,c.y-40,'#ff8a1f');
+        addText(cut?'+'+pay+', seller keeps '+cut:'+'+pay,c.x,c.y-40,'#ff8a1f');
         f.state='leave';f.happy=true;setBubble(f,null);q.shift();
         if(S.tip===2)S.tip=3;
       }
@@ -1157,7 +1188,7 @@ function tipInfo(){
   if(time<tipUntil)return{m:tipMsg};
   if(S.tip===0){let f=seaFish.find(f=>f.a===0);return{m:'Swim into the water to catch a fish!',t:f?[f.x,f.y]:[1100,1800]}}
   if(S.tip===1)return{m:'Bring your fish to the goldfish tank.',t:[BY.gold.x,BY.gold.y-40],h:1.6};
-  if(S.tip===2){const c=BY.c0;return{m:'Stand behind the till to help the customer.',t:[c.x,c.y+90]}}
+  if(S.tip===2){const c=BY.c0;return{m:'Stand at the till to help the customer.',t:[c.x,c.y-90]}}
   if(S.tip===3)return{m:'Pick up your coins!',t:[BY.c0.pile[0],BY.c0.pile[1]]};
   if(S.tip===4&&S.coins>=5){const t=lockedLvl(BY.clown)?BY.bucket:BY.clown;return{m:'Stand on a square to build something new.',t:[t.x,t.y],h:1.4}}
   return{m:''};
@@ -1234,6 +1265,13 @@ function render(dt){
     uu.smile.visible=!!cu.happy||cu.state==='queue';
   }
   /* seal + piles + pads + pop */
+  for(let a=0;a<3;a++){const rt=carrierRT[a];if(!rt)continue;const g=rt.g,uu=g.userData;
+    g.position.set(rt.x*K,rt.walking?Math.abs(Math.sin(time*11))*.04:0,rt.y*K);
+    const tr=Math.atan2(rt.dirx||0,rt.diry||1);let d=tr-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*10);
+    uu.legs[0].position.z=rt.walking?Math.sin(time*11)*.06:0;uu.legs[1].position.z=-uu.legs[0].position.z;
+    while(rt.stack.length>rt.carry.length){world.remove(rt.stack.pop())}
+    rt.carry.forEach((sp,k)=>{if(!rt.stack[k]||rt.stack[k].userData.sp!==sp){if(rt.stack[k])world.remove(rt.stack[k]);rt.stack[k]=makeFish(sp);world.add(rt.stack[k])}const f=rt.stack[k];f.scale.setScalar(.6);f.position.set(rt.x*K,g.position.y+1.0+k*.12,rt.y*K);f.rotation.set(0,g.rotation.y+(k%2?Math.PI:0)+Math.PI/2,0)});
+  }
   for(let a=0;a<3;a++){const rt=sealRT[a];if(!rt||!rt.g)continue;const g=rt.g,basket=S.sealFish[a];
     g.position.y=-.12+Math.sin(time*2+a)*.05;g.rotation.y=-Math.PI/2+Math.sin(time*.8+a)*.3;g.userData.ball.position.y=.62+Math.abs(Math.sin(time*3))*.25;
     if(rt.jump>0){rt.jump=Math.max(0,rt.jump-dt*3);g.position.y+=Math.sin(rt.jump*Math.PI)*.25}
@@ -1386,7 +1424,7 @@ async function boot(){
   requestAnimationFrame(frame);
 }
 boot();
-window.__bb={ITEMS_IDS:ITEMS.map(i=>i.id),S:()=>S,P,step:(n,dt=1/60,rl=0)=>{for(let i=0;i<n;i++){update(dt);if(i>=n-rl)render(dt);else{stepParts(dt);for(const id in itemMesh){const g=itemMesh[id];if(g&&g.userData&&g.userData.pop!==undefined){g.userData.pop=1;g.scale.setScalar(1)}}}}render(dt);hud()},start:closeAll,BY,seaFish,customers:()=>customers};
+window.__bb={carrierRT,ITEMS_IDS:ITEMS.map(i=>i.id),S:()=>S,P,step:(n,dt=1/60,rl=0)=>{for(let i=0;i<n;i++){update(dt);if(i>=n-rl)render(dt);else{stepParts(dt);for(const id in itemMesh){const g=itemMesh[id];if(g&&g.userData&&g.userData.pop!==undefined){g.userData.pop=1;g.scale.setScalar(1)}}}}render(dt);hud()},start:closeAll,BY,seaFish,customers:()=>customers};
 
 </script>
 <a id="hub-home" href="../" aria-label="All games" style="position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483647;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:24px;-webkit-tap-highlight-color:transparent">🏠</a></body>
