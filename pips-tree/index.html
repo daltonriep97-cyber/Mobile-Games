@@ -153,7 +153,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
   <div class="steps" id="lSteps"></div>
 
   <div class="step" data-s="0">
-    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble">This is <b>s</b>. It says <b>sss</b>, like a snake! Wave your hand like a snake and say it with me.</div></div>
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble">This is <b>s</b>. It says <b>sss</b>, like a snake! Sam the snake slides in the sand. Wave your hand like a snake and say it with me.</div></div>
     <div class="stage">
       <div class="snake card center">
         <svg viewBox="0 0 300 300" aria-label="The letter s drawn as a snake">
@@ -169,7 +169,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
       </div>
       <div class="center">
         <div class="morph">s</div>
-        <p class="big" style="margin:8px 0 18px">Sam the snake slides in the sand. <b>Sss!</b></p>
+        <p class="big" style="margin:8px 0 18px">s says <b>sss</b></p>
         <div class="row" style="justify-content:center">
           <button class="btn alt" id="sayS">Hear it</button>
           <button class="btn" data-next>I said sss!</button>
@@ -179,7 +179,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
   </div>
 
   <div class="step" data-s="1">
-    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="hearSay">Smile, keep your teeth close, and let the air hiss out. Does this word start with <b>sss</b>?</div></div>
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="hearSay">Smile, keep your teeth close, and let the air hiss out: <b>sss</b>. Does each word start with the snake sound?</div></div>
     <div class="stage">
       <div class="center card">
         <svg class="mouth" viewBox="0 0 220 140" aria-label="Mouth making the s sound: smile with teeth close together">
@@ -194,7 +194,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
         <button class="picCard" id="picCard" aria-label="Hear the word again"></button>
         <div class="picWord" id="picWord"></div>
         <div class="row" style="justify-content:center">
-          <button class="btn" id="hearYes">Yes, sss!</button>
+          <button class="btn" id="hearYes">Yes!</button>
           <button class="btn alt" id="hearNo">No</button>
         </div>
         <p id="hearCount" style="opacity:.7;margin-top:10px"></p>
@@ -415,7 +415,7 @@ try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 const SHOW={s:'sss',m:'mmm',a:'a',t:'t'};
 const SAYAS={a:'a, as in apple',t:'t, as in top'};
 const NAME={s:'ess',S:'ess',a:'ay',t:'tee',z:'zee',c:'see',e:'ee',x:'ex',n:'en',o:'oh',d:'dee',f:'eff',l:'el',i:'eye',w:'double-you',h:'aitch',m:'em','5':'the number five'};
-const VOICE_ID='af_heart@0.92';
+const VOICE_ID='af_heart@0.8';
 const norm=x=>x.replace(/\s+/g,' ').replace(/^[\s.,!?]+/,'').trim();
 function segs(t){return t.replace(/<[^>]+>/g,'').replace(/\{(\w)\}/g,(m,l)=>NAME[l]||l).split(/(\/[a-z]\/)/).map(norm).filter(x=>x&&!/^[.,!?]+$/.test(x)).map(x=>{const m=x.match(/^\/([a-z])\/$/);return m?(SAYAS[m[1]]?{t:SAYAS[m[1]]}:{ph:m[1]}):{t:x}})}
 const fnv=str=>{let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -429,12 +429,12 @@ function say(t,el){
   if(!S.voice)return;
   const tok=++sayTok;try{speechSynthesis.cancel()}catch(e){};try{AU.pause()}catch(e){}
   const parts=segs(t);let i=0;
-  const next=()=>{if(tok!==sayTok||i>=parts.length)return;const p=parts[i++];const go=()=>{if(tok===sayTok)next()};
+  const next=()=>{if(tok!==sayTok||i>=parts.length)return;const p=parts[i++];const nx=parts[i];const gap=(p.ph||(nx&&nx.ph))?380:220;const go=()=>{if(tok===sayTok)setTimeout(()=>{if(tok===sayTok)next()},gap)};
     if(p.ph){if(VO['/'+p.ph+'/'])clip(VO['/'+p.ph+'/'],go,()=>phon(p.ph,go));else phon(p.ph,go)}
     else if(VO[p.t])clip(VO[p.t],go,()=>speak(p.t,go));else speak(p.t,go)};
   next();
 }
-function clip(file,done,fail){let ok=false;const fin=()=>{if(!ok){ok=true;AU.onended=AU.onerror=null;setTimeout(done,60)}};
+function clip(file,done,fail){let ok=false;const fin=()=>{if(!ok){ok=true;AU.onended=AU.onerror=null;done()}};
   try{AU.onended=fin;AU.onerror=()=>{if(!ok){ok=true;fail()}};AU.src='voice/'+file;const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{if(!ok){ok=true;fail()}})}catch(e){fail()}}
 function speak(text,done){if(!text){done();return}
   try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.92;u.pitch=1.02;let ok=false;const fin=()=>{if(!ok){ok=true;setTimeout(done,80)}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,600+text.length*110)}catch(e){done()}}
@@ -617,18 +617,18 @@ function showL(i){lStep=i;document.querySelectorAll('#s-letter .step').forEach(s
   ({0:meet,1:hear,2:find,3:form,4:use})[i]();}
 document.querySelectorAll('#s-letter [data-next]').forEach(b=>b.onclick=()=>{sfx('good');showL(lStep+1)});
 init.letter=()=>showL(0);
-function meet(){say("This is {s}. It says /s/, like a snake! Sam the snake slides in the sand. /s/! Wave your hand like a snake and say it with me.")}
-$('sayS').onclick=()=>say("/s/. /s/. Sam the snake says /s/.");
+function meet(){say("This is {s}. It says: /s/. Like a snake! Sam the snake slides in the sand. Wave your hand like a snake and say it with me.")}
+$('sayS').onclick=()=>say("Listen to Sam the snake. /s/. /s/.");
 /* hear */
 const HEAR=[{e:'☀️',w:'sun',y:1},{e:'🐟',w:'fish',y:0},{e:'🧦',w:'sock',y:1},{e:'🗺️',w:'map',y:0},{e:'🦭',w:'seal',y:1},{e:'🌙',w:'moon',y:0}];
 let hi=0,hq=[];
-function hear(){hq=shuffle(HEAR.slice());hi=0;say("Smile, keep your teeth close, and let the air hiss out. /s/. Does this word start with /s/?");setTimeout(showPic,2600)}
-function showPic(){const p=hq[hi];$('picCard').textContent=p.e;$('picCard').classList.remove('pop');void $('picCard').offsetWidth;$('picCard').classList.add('pop');$('picWord').textContent=p.w;$('hearCount').textContent=`${hi+1} of ${hq.length}`;say(p.w+'. Does '+p.w+' start with /s/?')}
+function hear(){hq=shuffle(HEAR.slice());hi=0;say("Smile, keep your teeth close, and let the air hiss out. /s/. Does each word start with the snake sound?");setTimeout(showPic,2600)}
+function showPic(){const p=hq[hi];$('picCard').textContent=p.e;$('picCard').classList.remove('pop');void $('picCard').offsetWidth;$('picCard').classList.add('pop');$('picWord').textContent=p.w;$('hearCount').textContent=`${hi+1} of ${hq.length}`;say(p.w+'. Does '+p.w+' start with the snake sound?')}
 $('picCard').onclick=()=>say(hq[hi].w);
 let hLock=false;
 function answer(y){if(hLock)return;hLock=true;const p=hq[hi];
-  if(!!p.y===y){sfx('good');say(p.y?`Yes! ${p.w} starts with /s/.`:`Right! ${p.w} does not start with /s/.`)}
-  else{sfx('bad');$('picCard').classList.add('shake');setTimeout(()=>$('picCard').classList.remove('shake'),400);say(p.y?`Listen: /s/, ${p.w}. ${p.w} starts with /s/!`:`Listen: ${p.w}. That starts with a different sound.`)}
+  if(!!p.y===y){sfx('good');say(p.y?`Yes! ${p.w} starts with the snake sound.`:`Right! ${p.w} does not start with the snake sound.`)}
+  else{sfx('bad');$('picCard').classList.add('shake');setTimeout(()=>$('picCard').classList.remove('shake'),400);say(p.y?`Listen. ${p.w}. ${p.w} starts with the snake sound!`:`Listen. ${p.w}. That starts with a different sound.`)}
   hi++;setTimeout(()=>{hLock=false;hi<hq.length?showPic():showL(2)},2300)}
 $('hearYes').onclick=()=>answer(true);$('hearNo').onclick=()=>answer(false);
 /* find */
@@ -639,7 +639,7 @@ function makeBubbles(field,letters,target,onDone,refill){
     const cx=(i%cols+.5)/cols,cyy=(Math.floor(i/cols)+.5)/rows;
     b.style.left=`calc(${cx*100}% - 48px + ${(Math.random()-.5)*30}px)`;b.style.top=`calc(${cyy*100}% - 48px + ${(Math.random()-.5)*24}px)`;b.style.animationDelay=(-Math.random()*4)+'s';
     b.onclick=()=>{if(L.toLowerCase()===target){sfx('pop');b.classList.add('gone');const left=[...field.querySelectorAll('.bub:not(.gone)')].filter(x=>x.textContent.toLowerCase()===target).length;if(!left)onDone()}
-      else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say(`That one is {${L}}. Look for /${target}/.`)}};
+      else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say(`That one is {${L}}. Try again!`)}};
     field.appendChild(b)});
 }
 function find(){say("Pop every bubble with {s}. Big {S} counts too!");requestAnimationFrame(()=>makeBubbles($('findField'),['s','s','s','S','z','a','c','e','5','x','t','n'],'s',()=>{say("You found them all!");setTimeout(()=>showL(3),1400)}))}
@@ -771,17 +771,17 @@ function safRound(){sTarget=['s','a','t','m'][Math.floor(Math.random()*4)];const
   L.forEach((l,i)=>{const d=document.createElement('button');d.className='sheep';d.innerHTML=`<span class="w">🐑</span><span class="l">${l}</span>`;d.setAttribute('aria-label','sheep with letter '+l);
     const col=i%4,row=Math.floor(i/4);d.style.left=(W*.04+col*(W*.6/4)+Math.random()*16)+'px';d.style.top=(H*.08+row*(H*.42)+Math.random()*20)+'px';
     d.onclick=()=>{if(d.dataset.in)return;if(l===sTarget){sfx('good');d.dataset.in=1;const pr=$('pen');d.style.left=(pr.offsetLeft+12+(inPen%3)*(pr.clientWidth/3.4))+'px';d.style.top=(pr.offsetTop+34+Math.floor(inPen/3)*60)+'px';d.style.transform='scale(.8)';inPen++;sLeft--;
-      if(!sLeft){say(`All the ${SOUNDS[sTarget]} sheep are home!`,$('safSay'));setTimeout(safRound,2200)}}
-      else{sfx('bad');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);say(`Baa! That sheep says ${SOUNDS[l]}.`)}};
+      if(!sLeft){say(`All the sheep are home!`,$('safSay'));setTimeout(safRound,2200)}}
+      else{sfx('bad');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);say(`Baa! Not that one. Listen again. ${SOUNDS[sTarget]}`)}};
     f.appendChild(d)});
-  say(`Find the sheep that say ${SOUNDS[sTarget]}.`,$('safSay'));$('safSay').innerHTML=`Find the sheep that say <b>${sTarget}</b>.`}
-$('safHear').onclick=()=>say(`Find the sheep that say ${SOUNDS[sTarget]}.`);
+  say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`);$('safSay').innerHTML=`Listen: <b>${SHOW[sTarget]}</b>. Find the sheep that make that sound.`}
+$('safHear').onclick=()=>say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`);
 
 /* bubble play */
 init.bubbles=()=>{startExTime();bpRound()};
 function bpRound(){const t=['s','a','t','m'][Math.floor(Math.random()*4)];const look={s:['z','c','5'],a:['o','e','d'],t:['f','l','i'],m:['n','w','h']}[t];
   const letters=[t,t,t,t.toUpperCase(),...look,...look.slice(0,2),'x'];
-  say(`Pop the bubbles that say ${SOUNDS[t]}.`,$('bpSay'));$('bpSay').innerHTML=`Pop the bubbles with <b>${t}</b>.`;
+  say(`Listen. ${SOUNDS[t]} Pop the bubbles that make that sound.`);$('bpSay').innerHTML=`Listen: <b>${SHOW[t]}</b>. Pop the bubbles that make that sound.`;
   requestAnimationFrame(()=>makeBubbles($('bpField'),letters,t,()=>{say('Pop pop pop! Here come more bubbles.');setTimeout(bpRound,1500)}))}
 
 /* ---------- parent ---------- */
@@ -797,8 +797,8 @@ init.parent=()=>{
   pickVoice();$('pVoice').innerHTML=voices.length?voices.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${voice&&v.name===voice.name?'selected':''}>${v.name.replace(/</g,'&lt;')}</option>`).join(''):'<option>No voices found</option>';
   const pc=$('pConfirm');if(pc)pc.onclick=()=>{S.followDone=true;save();sfx('leaf');init.parent()};
 };
-$('pVoice').onchange=e=>{S.voiceName=e.target.value;save();pickVoice();say('Hi! I am Pip. This is {s}. It says /s/, like a snake.')};
-$('pVoiceTest').onclick=()=>say('Hi! I am Pip. This is {s}. It says /s/, like a snake.');
+$('pVoice').onchange=e=>{S.voiceName=e.target.value;save();pickVoice();say('Hi! I am Pip. This is {s}. It says: /s/.')};
+$('pVoiceTest').onclick=()=>say('Hi! I am Pip. This is {s}. It says: /s/.');
 $('pTimelapse').onclick=()=>go('tree',{timelapse:true});
 $('pFinish').onclick=()=>{Object.keys(S.done).forEach(k=>{if(!S.done[k]){S.done[k]=true;S.today++}});S.revealed=false;save();go('tree',{reveal:true})};
 $('pNewDay').onclick=()=>{if(S.today){S.base+=S.today;S.hist.push(S.base)}S.today=0;S.day++;S.done={letter:false,count:false,feel:false,move:false};S.revealed=false;S.exploreMs=0;S.followDone=false;if(S.stars.s<5&&S.day%2===0)S.stars.s++;if(S.day%3===0)S.blossoms++;save();toast(`Good morning! Day ${S.day}`);go('home')};
@@ -815,11 +815,11 @@ window.__lines=()=>{
   const L=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\n');
   const lit=[...L.matchAll(/say\(\s*(["'])((?:(?!\1).)*)\1/g)].map(m=>m[2]);
   const ws=HEAR.map(h=>h.w);
-  const dyn=[...ws,...ws.flatMap(w=>[`${w}. Does ${w} start with /s/?`,`Yes! ${w} starts with /s/.`,`Right! ${w} does not start with /s/.`,`Listen: /s/, ${w}. ${w} starts with /s/!`,`Listen: ${w}. That starts with a different sound.`])];
+  const dyn=[...ws,...ws.flatMap(w=>[`${w}. Does ${w} start with the snake sound?`,`Yes! ${w} starts with the snake sound.`,`Right! ${w} does not start with the snake sound.`,`Listen. ${w}. ${w} starts with the snake sound!`,`Listen. ${w}. That starts with a different sound.`])];
   const wrong={s:['z','a','c','e','5','x','t','n'],a:['o','e','d','x','s','t','m'],t:['f','l','i','x','s','a','m'],m:['n','w','h','x','s','a','t']};
-  for(const [tg,ls] of Object.entries(wrong))for(const l of ls)dyn.push(`That one is {${l}}. Look for /${tg}/.`);
+  for(const ls of Object.values(wrong))for(const l of ls)dyn.push(`That one is {${l}}. Try again!`);
   ['1','2','3','4','5'].forEach(n=>dyn.push(n));[2,3,4,5].forEach(n=>dyn.push(`Yes! ${n} acorns.`));
-  for(const x of ['s','a','t','m'])dyn.push(`Find the sheep that say /${x}/.`,`All the /${x}/ sheep are home!`,`Baa! That sheep says /${x}/.`,`Pop the bubbles that say /${x}/.`,`/${x}/`);
+  dyn.push('All the sheep are home!');for(const x of ['s','a','t','m'])dyn.push(`Listen. /${x}/ Find the sheep that make that sound.`,`Baa! Not that one. Listen again. /${x}/`,`Listen. /${x}/ Pop the bubbles that make that sound.`,`/${x}/`);
   for(let n=1;n<=6;n++)dyn.push(`You grew ${n} new leaves today. The sun is setting, and Pip is getting sleepy. See you tomorrow!`);
   FEEL.forEach(f=>dyn.push(`${f.story} ${f.q}`,f.q2));MOVES.forEach(m=>dyn.push(m[1]));
   dyn.push('Help me count my acorns! Tap each one and count out loud.','How many acorns are there?','Pop pop pop! Here come more bubbles.','That is a kind choice!','Yes, that makes sense.','Hmm. How would that make them feel? Try another.','Think about how you would feel. Try another.');
