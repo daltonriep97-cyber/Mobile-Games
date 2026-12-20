@@ -325,10 +325,10 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
 <!-- SAFARI -->
 <style>
 .field{position:relative;height:min(64vh,540px);border-radius:28px;background:linear-gradient(#bfe8a0,#8fcf6e);border:3px solid var(--line);overflow:hidden}
-.pen{position:absolute;right:14px;bottom:14px;width:34%;height:42%;border:6px dashed #8a5a36;border-radius:18px;background:rgba(255,240,200,.45);display:grid;place-items:start center;padding-top:6px;font-weight:600;color:#6b4226}
-.sheep{position:absolute;width:92px;height:92px;display:grid;place-items:center;transition:left .7s cubic-bezier(.4,1.4,.6,1),top .7s cubic-bezier(.4,1.4,.6,1),transform .3s}
-.sheep .w{font-size:64px;line-height:1}
-.sheep .l{position:absolute;bottom:-4px;background:#fff;border:3px solid #23312a;border-radius:12px;font-size:28px;font-weight:600;padding:0 10px}
+.pen{position:absolute;border:5px dashed #8a5a36;border-radius:22px;background:rgba(255,240,200,.5);display:grid;place-items:start center;padding-top:6px;font-weight:600;color:#6b4226}
+.sheep{position:absolute;background:none;padding:0;transition:left .7s cubic-bezier(.4,1.4,.6,1),top .7s cubic-bezier(.4,1.4,.6,1),transform .3s;filter:drop-shadow(0 4px 0 rgba(60,90,40,.25))}
+.sheep svg{width:100%;height:auto;display:block}
+.sheep .l{position:absolute;left:50%;top:44%;transform:translate(-30%,-50%);background:#fff;border:3px solid #23312a;border-radius:12px;font-size:clamp(20px,5vw,28px);font-weight:600;line-height:1.15;padding:0 9px}
 </style>
 <section class="scr" id="s-safari">
   <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="safSay"></div></div>
@@ -804,23 +804,34 @@ init.explore=()=>{exClock();say("Pick a game! These are just for fun, and they h
 /* safari */
 const SOUNDS={s:'/s/',a:'/a/',t:'/t/',m:'/m/'};let sTarget='s',sLeft=0;
 init.safari=()=>{startExTime();safRound()};
+const SHEEP=`<svg viewBox="0 0 110 86" aria-hidden="true"><g fill="#3d3a38"><rect x="34" y="60" width="8" height="22" rx="4"/><rect x="72" y="60" width="8" height="22" rx="4"/></g><g fill="#fff" stroke="#e2ddd2" stroke-width="2"><circle cx="44" cy="40" r="18"/><circle cx="62" cy="30" r="19"/><circle cx="80" cy="40" r="17"/><circle cx="52" cy="56" r="16"/><circle cx="74" cy="56" r="16"/><circle cx="90" cy="50" r="12"/></g><ellipse cx="24" cy="40" rx="13" ry="16" fill="#3d3a38"/><ellipse cx="13" cy="30" rx="7" ry="4" fill="#3d3a38" transform="rotate(-25 13 30)"/><circle cx="20" cy="36" r="3" fill="#fff"/><circle cx="20.5" cy="36.5" r="1.6" fill="#111"/><circle cx="30" cy="27" r="7" fill="#fff" stroke="#e2ddd2" stroke-width="2"/></svg>`;
+function safLayout(){const f=$('field'),W=f.clientWidth,H=f.clientHeight,pen=$('pen');const wide=W>H*1.1;
+  const pr=wide?{x:W*.66,y:H*.12,w:W*.31,h:H*.8}:{x:W*.06,y:H*.67,w:W*.88,h:H*.29};
+  Object.assign(pen.style,{left:pr.x+'px',top:pr.y+'px',width:pr.w+'px',height:pr.h+'px'});
+  const area=wide?{x:8,y:10,w:W*.63,h:H-20}:{x:8,y:10,w:W-16,h:H*.62};
+  const n=8;let best=null;for(let cols=2;cols<=8;cols++){const rows=Math.ceil(n/cols);const sz=Math.min(area.w/cols,area.h/rows/.8)*.9;if(!best||sz>best.sz)best={cols,rows,sz}}
+  const sz=Math.min(best.sz,130),penSz=Math.min(sz*.72,pr.w/3.2,(pr.h-30)/0.8);
+  return {pr,area,cols:best.cols,rows:best.rows,sz,penSz}}
 function safRound(){sTarget=['s','a','t','m'][Math.floor(Math.random()*4)];const f=$('field');f.querySelectorAll('.sheep').forEach(x=>x.remove());
   const pool=shuffle(['s','a','t','m'].filter(x=>x!==sTarget)).slice(0,3);const L=shuffle([sTarget,sTarget,sTarget,...pool,pool[0]]);sLeft=3;let inPen=0;
-  const W=f.clientWidth,H=f.clientHeight;
-  L.forEach((l,i)=>{const d=document.createElement('button');d.className='sheep';d.innerHTML=`<span class="w">🐑</span><span class="l">${l}</span>`;d.setAttribute('aria-label','sheep with letter '+l);
-    const col=i%4,row=Math.floor(i/4);d.style.left=(W*.04+col*(W*.6/4)+Math.random()*16)+'px';d.style.top=(H*.08+row*(H*.42)+Math.random()*20)+'px';
-    d.onclick=()=>{if(d.dataset.in)return;if(l===sTarget){sfx('good');d.dataset.in=1;const pr=$('pen');d.style.left=(pr.offsetLeft+12+(inPen%3)*(pr.clientWidth/3.4))+'px';d.style.top=(pr.offsetTop+34+Math.floor(inPen/3)*60)+'px';d.style.transform='scale(.8)';inPen++;sLeft--;
-      if(!sLeft){say(`All the sheep are home!`,$('safSay'));setTimeout(safRound,2200)}}
+  const G=safLayout();const cw=G.area.w/G.cols,ch=G.area.h/G.rows;
+  L.forEach((l,i)=>{const d=document.createElement('button');d.className='sheep';d.innerHTML=SHEEP+`<span class="l">${l}</span>`;d.setAttribute('aria-label','sheep with letter '+l);
+    const col=i%G.cols,row=Math.floor(i/G.cols);d.style.width=G.sz+'px';
+    d.style.left=(G.area.x+col*cw+(cw-G.sz)/2+(Math.random()-.5)*Math.max(0,cw-G.sz)*.8)+'px';
+    d.style.top=(G.area.y+row*ch+(ch-G.sz*.8)/2+(Math.random()-.5)*Math.max(0,ch-G.sz*.8)*.8)+'px';
+    d.onclick=()=>{if(d.dataset.in)return;if(l===sTarget){sfx('good');d.dataset.in=1;const P=G.pr,ps=G.penSz,per=Math.max(1,Math.floor(P.w/(ps*1.05)));
+        d.style.width=ps+'px';d.style.left=(P.x+(P.w-per*ps)/2+(inPen%per)*ps)+'px';d.style.top=(P.y+30+Math.floor(inPen/per)*ps*.82)+'px';inPen++;sLeft--;
+        if(!sLeft){say(`All the sheep are home!`);setTimeout(safRound,2200)}}
       else{sfx('bad');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);say(`Baa! Not that one. Listen again. ${SOUNDS[sTarget]}`)}};
     f.appendChild(d)});
-  say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`)}
-$('safHear').onclick=()=>say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`);
+  say(`Listen. ${SOUNDS[sTarget]}. Find the sheep that make that sound.`)}
+$('safHear').onclick=()=>say(`Listen. ${SOUNDS[sTarget]}. Find the sheep that make that sound.`);
 
 /* bubble play */
 init.bubbles=()=>{startExTime();bpRound()};
 function bpRound(){const t=['s','a','t','m'][Math.floor(Math.random()*4)];const look={s:['z','c','5'],a:['o','e','d'],t:['f','l','i'],m:['n','w','h']}[t];
   const letters=[t,t,t,t.toUpperCase(),...look,...look.slice(0,2),'x'];
-  say(`Listen. ${SOUNDS[t]} Pop the bubbles that make that sound.`);
+  say(`Listen. ${SOUNDS[t]}. Pop the bubbles that make that sound.`);
   requestAnimationFrame(()=>makeBubbles($('bpField'),letters,t,()=>{say('Pop pop pop! Here come more bubbles.');setTimeout(bpRound,1500)}))}
 
 /* ---------- parent ---------- */
