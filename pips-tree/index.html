@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pip&#x27;s Tree"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pip's Tree demo</title>
+<meta name="claude:search" content="A playable demo of a kindergarten learning app called Pip's Tree. A child follows a short today path with an owl guide: a letter lesson for s, counting, feelings and a movement break, then watches a 3D tree grow new leaves at sunset. Includes enrichment letter games and a grown-up mode with a growth report and a time-lapse of the tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#bfe6ff;--sky2:#e9f7ff;--leaf:#3f9b4b;--leaf2:#2c7a39;--bark:#7a4b2a;--sun:#ffc93c;--coral:#ff6b4a;--ink:#23312a;--card:#ffffff;--soft:#f3faf1;--line:#d9e8d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2) 60%,#f6fbf3);color:var(--ink);font:18px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #1d6fd8;outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+.scr{display:none;max-width:1100px;margin:0 auto;padding:84px 18px 28px;min-height:100vh}
+.scr.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{position:fixed;inset:0 0 auto 0;height:66px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid var(--line);z-index:50}
+#bar .ib{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px;border:2px solid var(--line)}
+#bar .ib.off{opacity:.45}
+#bar .ib svg{width:26px;height:26px}
+#barTitle{flex:1;font-weight:600;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#demoTag{font-size:13px;background:#fff3c4;color:#6b5200;padding:4px 10px;border-radius:99px;white-space:nowrap}
+@media(max-width:520px){#demoTag{display:none}}
+</style>
+<header id="bar">
+  <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <div id="barTitle">Pip's Tree</div>
+  <span id="demoTag">Demo · sample art and device voice</span>
+  <button class="ib" id="btnSound" aria-label="Sound effects on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button class="ib" id="btnVoice" aria-label="Pip's voice on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg></button>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pip" viewBox="0 0 120 130">
+    <path d="M30 30 L22 8 L45 24 Z" fill="#6b4226"/><path d="M90 30 L98 8 L75 24 Z" fill="#6b4226"/>
+    <ellipse cx="60" cy="72" rx="44" ry="52" fill="#8a5a36"/>
+    <ellipse cx="60" cy="88" rx="28" ry="32" fill="#f1d9b5"/>
+    <path d="M40 92 q6 6 12 0 M56 104 q6 6 12 0 M68 90 q6 6 12 0" stroke="#d8b98c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="42" cy="52" r="19" fill="#fff"/><circle cx="78" cy="52" r="19" fill="#fff"/>
+    <circle cx="45" cy="54" r="9" fill="#23312a"/><circle cx="75" cy="54" r="9" fill="#23312a"/>
+    <circle cx="48" cy="50" r="3" fill="#fff"/><circle cx="78" cy="50" r="3" fill="#fff"/>
+    <path d="M54 66 L66 66 L60 78 Z" fill="#ff9f2e"/>
+    <path d="M16 70 q-6 22 10 40 q4-20 4-36 Z" fill="#6b4226"/><path d="M104 70 q6 22 -10 40 q-4-20 -4-36 Z" fill="#6b4226"/>
+    <path d="M46 122 l-6 7 M52 123 l0 7 M68 123 l0 7 M74 122 l6 7" stroke="#ff9f2e" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<style>
+.pipsay{display:flex;align-items:flex-end;gap:12px;margin:0 0 18px}
+.pipsay svg{width:84px;height:92px;flex:none;animation:bob 3s ease-in-out infinite}
+.bubble{background:#fff;border:2px solid var(--line);border-radius:22px 22px 22px 6px;padding:12px 18px;font-size:21px;box-shadow:0 4px 0 var(--line);max-width:640px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.btn{background:var(--leaf);color:#fff;border-radius:18px;padding:14px 26px;font-size:21px;font-weight:600;box-shadow:0 5px 0 var(--leaf2);min-height:56px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--leaf2)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.sun{background:var(--sun);color:#4a3600;box-shadow:0 5px 0 #d9a21c}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 5px 0 var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);opacity:0;background:#23312a;color:#fff;padding:14px 22px;border-radius:18px;font-size:19px;transition:transform .35s;z-index:60;max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:scale(.4);opacity:0}}
+</style>
+
+<!-- HOME -->
+<style>
+#s-home .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:760px){#s-home .hero{grid-template-columns:minmax(0,1fr)}}
+#s-home h1{font-size:44px}
+#s-home .sub{font-size:20px;opacity:.8;margin:6px 0 16px}
+.path{position:relative;display:flex;flex-direction:column;gap:14px}
+.stop{display:flex;align-items:center;gap:16px;background:#fff;border:3px solid var(--line);border-radius:26px;padding:12px 18px 12px 12px;text-align:left;box-shadow:0 5px 0 var(--line);min-height:84px;position:relative}
+.stop .ic{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:34px;flex:none}
+.stop .t{font-size:22px;font-weight:600}
+.stop .d{font-size:15px;opacity:.7}
+.stop .chk{margin-left:auto;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
+.stop.done{background:#effae9;border-color:#b9e0b0}
+.stop.done .chk{background:var(--leaf);border-color:var(--leaf)}
+.stop.next{border-color:var(--sun);box-shadow:0 5px 0 #e8b62c;animation:nudge 2.2s ease-in-out infinite}
+.stop.lock{opacity:.55}
+@keyframes nudge{50%{transform:scale(1.02)}}
+.homeTree{position:relative;border-radius:28px;overflow:hidden;background:#cfeeff;border:3px solid var(--line);aspect-ratio:1/1.05;box-shadow:0 5px 0 var(--line)}
+.homeTree canvas{position:absolute;inset:0;width:100%;height:100%}
+.homeTree .lab{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(255,255,255,.9);border-radius:99px;padding:6px 14px;font-size:16px;font-weight:500}
+.homeBottom{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.gate{position:relative;overflow:hidden;font-size:16px;padding:10px 16px;border-radius:14px;background:#fff;border:2px solid var(--line);min-height:48px}
+.gate i{position:absolute;inset:0 auto 0 0;width:0;background:#ffe08a;z-index:0}
+.gate span{position:relative}
+</style>
+<section class="scr" id="s-home">
+  <div class="hero">
+    <div>
+      <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="homeSay">Good morning! Ready for today's adventure?</div></div>
+      <div class="path" id="path"></div>
+      <div class="homeBottom">
+        <button class="btn sun" id="btnExplore">Explore and play</button>
+        <button class="gate" id="btnGate"><i></i><span>Grown-ups: hold 2 seconds</span></button>
+      </div>
+    </div>
+    <div>
+      <button class="homeTree" id="homeTree" aria-label="Open my tree" style="width:100%;padding:0">
+        <canvas id="cvHome"></canvas>
+        <div class="lab"><span class="chip" id="homeTreeChip">My tree</span><span class="chip">Tap to visit</span></div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- LETTER LESSON -->
+<style>
+.steps{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
+.steps b{width:44px;height:10px;border-radius:99px;background:#d6e6d2}
+.steps b.on{background:var(--sun)}
+.steps b.done{background:var(--leaf)}
+.step{display:none}.step.on{display:block}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.snake svg{width:min(100%,360px);height:auto;display:block;margin:0 auto}
+.snake .body{animation:wig 1.6s ease-in-out infinite;transform-origin:150px 150px}
+@keyframes wig{50%{transform:rotate(-4deg) scale(1.03)}}
+.morph{font-size:120px;font-weight:600;color:var(--leaf2);line-height:1}
+.picCard{width:220px;height:220px;border-radius:30px;background:#fff;border:3px solid var(--line);display:grid;place-items:center;font-size:120px;box-shadow:0 6px 0 var(--line);margin:0 auto}
+.picWord{font-size:30px;font-weight:600;margin:10px 0 16px}
+.mouth{width:220px}
+.bubbles{position:relative;height:min(62vh,520px);border-radius:28px;background:linear-gradient(#e6f6ff,#c9ecff);border:3px solid var(--line);overflow:hidden}
+.bub{position:absolute;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 12%,rgba(255,255,255,.55) 13% 30%,rgba(160,215,255,.55) 60%,rgba(120,190,250,.75));border:2px solid rgba(255,255,255,.9);font-size:46px;font-weight:600;color:#1f4f7a;display:grid;place-items:center;animation:float 4s ease-in-out infinite}
+.bub.gone{transform:scale(1.6);opacity:0;transition:.3s;pointer-events:none}
+@keyframes float{50%{translate:0 -14px}}
+.traceWrap{position:relative;width:min(88vw,440px);aspect-ratio:1;margin:0 auto;border-radius:28px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);touch-action:none}
+.traceWrap canvas{width:100%;height:100%;display:block;touch-action:none}
+.tiles{display:flex;gap:14px;justify-content:center;margin:12px 0}
+.tile{width:110px;height:120px;border-radius:22px;background:#fff8dd;border:3px solid #f0d78a;font-size:72px;font-weight:600;display:grid;place-items:center;box-shadow:0 6px 0 #e3c46a}
+.tile.lit{background:var(--sun);transform:translateY(-6px)}
+.readOut{font-size:56px;font-weight:600;min-height:72px;letter-spacing:2px}
+.big{font-size:26px}
+</style>
+<section class="scr" id="s-letter">
+  <div class="steps" id="lSteps"></div>
+
+  <div class="step" data-s="0">
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble">This is <b>s</b>. It says <b>sss</b>, like a snake! Wave your hand like a snake and say it with me.</div></div>
+    <div class="stage">
+      <div class="snake card center">
+        <svg viewBox="0 0 300 300" aria-label="The letter s drawn as a snake">
+          <g class="body">
+            <path d="M205 95 C190 70,110 70,105 110 C100 150,200 150,200 195 C200 235,115 240,95 210" fill="none" stroke="#4caf50" stroke-width="38" stroke-linecap="round"/>
+            <path d="M205 95 C190 70,110 70,105 110 C100 150,200 150,200 195 C200 235,115 240,95 210" fill="none" stroke="#8fd16a" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>
+            <circle cx="210" cy="92" r="24" fill="#4caf50"/>
+            <circle cx="203" cy="84" r="6" fill="#fff"/><circle cx="219" cy="86" r="6" fill="#fff"/>
+            <circle cx="204" cy="85" r="3" fill="#23312a"/><circle cx="220" cy="87" r="3" fill="#23312a"/>
+            <path d="M228 100 l18 6 m-18 -6 l16 14" stroke="#ff4b5c" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="center">
+        <div class="morph">s</div>
+        <p class="big" style="margin:8px 0 18px">Sam the snake slides in the sand. <b>Sss!</b></p>
+        <div class="row" style="justify-content:center">
+          <button class="btn alt" id="sayS">Hear it</button>
+          <button class="btn" data-next>I said sss!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" data-s="1">
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="hearSay">Smile, keep your teeth close, and let the air hiss out. Does this word start with <b>sss</b>?</div></div>
+    <div class="stage">
+      <div class="center card">
+        <svg class="mouth" viewBox="0 0 220 140" aria-label="Mouth making the s sound: smile with teeth close together">
+          <path d="M20 70 Q110 10 200 70 Q110 130 20 70 Z" fill="#e0707a"/>
+          <path d="M40 66 Q110 40 180 66 L180 74 Q110 50 40 74 Z" fill="#fff"/>
+          <path d="M42 78 Q110 100 178 78 L178 72 Q110 92 42 72 Z" fill="#fff"/>
+          <path d="M150 40 q22 -10 40 -2" stroke="#7fb8e6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M160 28 q18 -8 34 0" stroke="#7fb8e6" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <p style="margin:6px 0 0">Teeth together, smile, <b>sss</b></p>
+      </div>
+      <div class="center">
+        <button class="picCard" id="picCard" aria-label="Hear the word again"></button>
+        <div class="picWord" id="picWord"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="hearYes">Yes, sss!</button>
+          <button class="btn alt" id="hearNo">No</button>
+        </div>
+        <p id="hearCount" style="opacity:.7;margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" data-s="2">
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble">Pop every bubble with <b>s</b>. Big <b>S</b> counts too!</div></div>
+    <div class="bubbles" id="findField"></div>
+  </div>
+
+  <div class="step" data-s="3">
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="formSay">Watch me first. Start at the green dot.</div></div>
+    <div class="traceWrap"><canvas id="cvTrace" width="600" height="600"></canvas></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn alt" id="showMe">Show me</button>
+      <button class="btn alt" id="clearTrace">Try again</button>
+    </div>
+  </div>
+
+  <div class="step" data-s="4">
+    <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble">You already know <b>a</b> and <b>t</b>. Tap each letter, then read the word!</div></div>
+    <div class="center">
+      <div class="tiles" id="tiles"></div>
+      <div class="readOut" id="readOut"></div>
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <button class="btn sun" id="readIt" disabled>Read it!</button>
+        <button class="btn" id="letterDone" style="display:none">Finish</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNT -->
+<style>
+.acorns{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:14px auto;max-width:640px}
+.acorn{width:110px;height:110px;border-radius:26px;background:#fff;border:3px solid var(--line);font-size:62px;display:grid;place-items:center;position:relative;box-shadow:0 5px 0 var(--line)}
+.acorn.c{background:#fff6d6;border-color:#f0d78a}
+.acorn b{position:absolute;top:-12px;right:-10px;background:var(--leaf);color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.nums{display:flex;gap:14px;justify-content:center;margin-top:10px}
+.num{width:100px;height:100px;border-radius:26px;font-size:54px;font-weight:600;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+</style>
+<section class="scr" id="s-count">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="countSay">Help me count my acorns! Tap each one.</div></div>
+  <div class="acorns" id="acorns"></div>
+  <div class="nums" id="nums"></div>
+</section>
+
+<!-- FEELINGS -->
+<style>
+.scene{font-size:110px;text-align:center;margin:4px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:760px;margin:14px auto 0}
+.opt{background:#fff;border:3px solid var(--line);border-radius:24px;padding:14px;font-size:20px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px}
+.opt span{font-size:54px}
+.opt.good{background:#effae9;border-color:#9fd492}
+</style>
+<section class="scr" id="s-feel">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="feelSay"></div></div>
+  <div class="scene" id="feelScene"></div>
+  <h2 class="center" id="feelQ" style="font-size:28px"></h2>
+  <div class="opts" id="feelOpts"></div>
+</section>
+
+<!-- MOVE -->
+<style>
+.moveBig{font-size:160px;text-align:center;animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-18px)}}
+.timebar{height:22px;border-radius:99px;background:#e2efdf;overflow:hidden;max-width:560px;margin:18px auto}
+.timebar i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px}
+</style>
+<section class="scr" id="s-move">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="moveSay"></div></div>
+  <div class="moveBig" id="moveIc"></div>
+  <div class="timebar"><i id="moveBar"></i></div>
+  <div class="center"><button class="btn alt" id="moveSkip">Next move</button></div>
+</section>
+
+<!-- TREE VIEW / REVEAL -->
+<style>
+.treeStage{position:relative;height:min(74vh,720px);border-radius:28px;overflow:hidden;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);background:#cfeeff;touch-action:none}
+.treeStage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.treeTop{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.treeTop>*{pointer-events:auto}
+.treeBot{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dayBadge{background:rgba(255,255,255,.92);border-radius:18px;padding:8px 16px;font-size:20px;font-weight:600}
+.legend{background:rgba(255,255,255,.92);border-radius:18px;padding:8px 14px;font-size:15px;display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.revealMsg{position:absolute;left:50%;top:72px;transform:translateX(-50%);background:rgba(255,255,255,.94);border-radius:22px;padding:14px 22px;font-size:22px;text-align:center;width:min(92%,640px);opacity:0;transition:opacity .6s}
+.revealMsg.on{opacity:1}
+</style>
+<section class="scr" id="s-tree">
+  <div class="treeStage" id="treeStage">
+    <canvas id="cvTree"></canvas>
+    <div class="treeTop">
+      <div class="dayBadge" id="treeDay">Day 1</div>
+      <div class="legend"><span><i style="background:#3f9b4b"></i>Language</span><span><i style="background:#9cc93b"></i>Math</span><span><i style="background:#1f8a70"></i>Heart</span><span><i style="background:#ff8fb1"></i>Mastered</span><span><i style="background:#c9d98a"></i>New bud</span></div>
+    </div>
+    <div class="revealMsg" id="revealMsg"></div>
+    <div class="treeBot" id="treeBot">
+      <button class="btn alt" id="tlBtn">Watch it grow</button>
+      <button class="btn alt" id="rootBtn">Show roots</button>
+    </div>
+  </div>
+  <p class="center" style="opacity:.7;margin-top:10px">Drag to turn the tree.</p>
+</section>
+
+<!-- EXPLORE -->
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.game{background:#fff;border:3px solid var(--line);border-radius:26px;padding:18px;text-align:left;box-shadow:0 5px 0 var(--line);min-height:150px;display:flex;flex-direction:column;gap:6px}
+.game .e{font-size:50px}
+.game .t{font-size:22px;font-weight:600}
+.game .d{font-size:15px;opacity:.72}
+.game.soon{opacity:.5}
+.clock{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-size:17px;margin-bottom:14px}
+</style>
+<section class="scr" id="s-explore">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="exploreSay">Pick a game! These are just for fun, and they help your leaves grow strong.</div></div>
+  <div class="clock" id="exploreClock"></div>
+  <div class="games" id="games"></div>
+</section>
+
+<!-- SAFARI -->
+<style>
+.field{position:relative;height:min(64vh,540px);border-radius:28px;background:linear-gradient(#bfe8a0,#8fcf6e);border:3px solid var(--line);overflow:hidden}
+.pen{position:absolute;right:14px;bottom:14px;width:34%;height:42%;border:6px dashed #8a5a36;border-radius:18px;background:rgba(255,240,200,.45);display:grid;place-items:start center;padding-top:6px;font-weight:600;color:#6b4226}
+.sheep{position:absolute;width:92px;height:92px;display:grid;place-items:center;transition:left .7s cubic-bezier(.4,1.4,.6,1),top .7s cubic-bezier(.4,1.4,.6,1),transform .3s}
+.sheep .w{font-size:64px;line-height:1}
+.sheep .l{position:absolute;bottom:-4px;background:#fff;border:3px solid #23312a;border-radius:12px;font-size:28px;font-weight:600;padding:0 10px}
+</style>
+<section class="scr" id="s-safari">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="safSay"></div></div>
+  <div class="field" id="field"><div class="pen" id="pen">Pen</div></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn alt" id="safHear">Hear the sound again</button></div>
+</section>
+
+<!-- BUBBLE PLAY -->
+<section class="scr" id="s-bubbles">
+  <div class="pipsay"><svg><use href="#pip"/></svg><div class="bubble" id="bpSay"></div></div>
+  <div class="bubbles" id="bpField"></div>
+</section>
+
+<!-- PARENT -->
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.pcard h3{font-size:20px;margin-bottom:10px}
+.meter{margin:10px 0}
+.meter .top{display:flex;justify-content:space-between;font-size:16px}
+.meter .bar{height:16px;border-radius:99px;background:#e6efe3;overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;border-radius:99px}
+.skill{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px;gap:10px}
+.skill:last-child{border:0}
+.stars{color:#e8a514;font-size:20px;letter-spacing:2px;white-space:nowrap}
+.stars s{color:#d9dcd6;text-decoration:none}
+.pnote{font-size:15px;opacity:.75}
+.plist{margin:0;padding-left:20px}
+.plist li{margin:6px 0}
+</style>
+<section class="scr" id="s-parent">
+  <h1 style="font-size:36px;margin-bottom:6px">Grown-up view</h1>
+  <p class="pnote" style="margin:0 0 16px">Sample data for the demo. In the real app every skill links to its Arizona standard.</p>
+  <div class="pgrid">
+    <div class="card pcard">
+      <h3>Today</h3>
+      <div id="pToday"></div>
+    </div>
+    <div class="card pcard">
+      <h3>Skills</h3>
+      <div id="pSkills"></div>
+    </div>
+    <div class="card pcard">
+      <h3>What blossomed this month</h3>
+      <ul class="plist" id="pBloom"></ul>
+      <div class="row" style="margin-top:12px"><button class="btn" id="pTimelapse">Play time-lapse</button></div>
+    </div>
+    <div class="card pcard">
+      <h3>Off-screen follow-ups</h3>
+      <div id="pFollow"></div>
+    </div>
+    <div class="card pcard">
+      <h3>Pip's voice</h3>
+      <select id="pVoice" style="width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--line);min-height:48px"></select>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="pVoiceTest">Test voice</button></div>
+      <p class="pnote">For a much more natural voice on the iPad: Settings, Accessibility, Spoken Content, Voices, English. Download a voice marked Enhanced or Premium (Ava and Zoe are good), then pick it here. The real app will use the recorded Kokoro voice instead.</p>
+    </div>
+    <div class="card pcard">
+      <h3>Demo controls</h3>
+      <p class="pnote" style="margin-top:0">Try a few days in a row to watch the tree grow.</p>
+      <div class="row">
+        <button class="btn alt" id="pFinish">Finish today's path</button>
+        <button class="btn sun" id="pNewDay">Start the next day</button>
+        <button class="btn alt" id="pReset">Reset demo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- state ---------- */
+const KEY='pipsTreeDemo1';
+const fresh=()=>({day:10,base:31,today:0,done:{letter:false,count:false,feel:false,move:false},stars:{s:1,a:5,t:4,m:5,count5:4,feel:3,shapes:4,listen:5},blossoms:3,hist:[2,5,8,11,15,18,21,25,28,31],sound:true,voice:true,followDone:false,exploreMs:0,revealed:false});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const leaves=()=>S.base+S.today;
+const allDone=()=>Object.values(S.done).every(Boolean);
+
+/* ---------- voice + sound ---------- */
+let voice=null,voices=[];
+const rankV=v=>(/premium|enhanced|neural|natural|online/i.test(v.name)?100:0)+(/Ava|Zoe|Samantha|Aria|Jenny|Google US English|Allison|Evan|Nathan|Joelle|Nicky/i.test(v.name)?10:0)+(/en[-_]US/i.test(v.lang)?5:0)+(v.localService===false?2:0);
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>rankV(b)-rankV(a));voice=voices.find(v=>v.name===S.voiceName)||voices[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const SHOW={s:'sss',m:'mmm',a:'a',t:'t'};
+const SAYAS={a:'a, as in apple',t:'t, as in top'};
+const NAME={s:'ess',S:'ess',a:'ay',t:'tee',z:'zee',c:'see',e:'ee',x:'ex',n:'en',o:'oh',d:'dee',f:'eff',l:'el',i:'eye',w:'double-you',h:'aitch',m:'em','5':'the number five'};
+const VOICE_ID='af_heart@0.92';
+const norm=x=>x.replace(/\s+/g,' ').replace(/^[\s.,!?]+/,'').trim();
+function segs(t){return t.replace(/<[^>]+>/g,'').replace(/\{(\w)\}/g,(m,l)=>NAME[l]||l).split(/(\/[a-z]\/)/).map(norm).filter(x=>x&&!/^[.,!?]+$/.test(x)).map(x=>{const m=x.match(/^\/([a-z])\/$/);return m?(SAYAS[m[1]]?{t:SAYAS[m[1]]}:{ph:m[1]}):{t:x}})}
+const fnv=str=>{let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const clipFile=t=>'v-'+fnv(VOICE_ID+'|'+t)+'.mp3';
+let VO={};fetch('voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VO=j||{}}).catch(()=>{});
+const AU=new Audio();AU.preload='auto';
+let unlocked=false;addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{AU.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';AU.play().catch(()=>{})}catch(e){}},true);
+let sayTok=0;
+function say(t,el){
+  if(el)el.innerHTML=t.replace(/\/([a-z])\//g,(m,l)=>`<b>${SHOW[l]||l}</b>`).replace(/\{(\w)\}/g,'<b>$1</b>');
+  if(!S.voice)return;
+  const tok=++sayTok;try{speechSynthesis.cancel()}catch(e){};try{AU.pause()}catch(e){}
+  const parts=segs(t);let i=0;
+  const next=()=>{if(tok!==sayTok||i>=parts.length)return;const p=parts[i++];const go=()=>{if(tok===sayTok)next()};
+    if(p.ph){if(VO['/'+p.ph+'/'])clip(VO['/'+p.ph+'/'],go,()=>phon(p.ph,go));else phon(p.ph,go)}
+    else if(VO[p.t])clip(VO[p.t],go,()=>speak(p.t,go));else speak(p.t,go)};
+  next();
+}
+function clip(file,done,fail){let ok=false;const fin=()=>{if(!ok){ok=true;AU.onended=AU.onerror=null;setTimeout(done,60)}};
+  try{AU.onended=fin;AU.onerror=()=>{if(!ok){ok=true;fail()}};AU.src='voice/'+file;const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{if(!ok){ok=true;fail()}})}catch(e){fail()}}
+function speak(text,done){if(!text){done();return}
+  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.92;u.pitch=1.02;let ok=false;const fin=()=>{if(!ok){ok=true;setTimeout(done,80)}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,600+text.length*110)}catch(e){done()}}
+function phon(l,done){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+.03,d=.8,pk=l==='s'?.45:.3;const g=ac.createGain();
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.09);g.gain.setValueAtTime(pk,t+d-.18);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(ac.destination);
+    if(l==='s'){const n=Math.floor(ac.sampleRate*d),buf=ac.createBuffer(1,n,ac.sampleRate),x=buf.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+      const src=ac.createBufferSource();src.buffer=buf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=3800;const pkf=ac.createBiquadFilter();pkf.type='peaking';pkf.frequency.value=6800;pkf.Q.value=1.2;pkf.gain.value=9;
+      src.connect(hp).connect(pkf).connect(g);src.start(t);src.stop(t+d)}
+    else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;lp.connect(g);[[125,1],[250,.4],[375,.15],[2400,.02]].forEach(([f,a])=>{const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=f;og.gain.value=a;o.connect(og).connect(lp);o.start(t);o.stop(t+d)})}
+    setTimeout(done,d*1000+180)}catch(e){done()}
+}
+let ac=null;
+function sfx(k){
+  if(!S.sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={good:[[660,.0],[880,.09]],bad:[[220,0]],pop:[[900,0]],leaf:[[523,0],[659,.1],[784,.2],[1047,.3]],tap:[[520,0]]}[k]||[[440,0]];
+    seq.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k==='bad'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.22);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)})
+  }catch(e){}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
+function syncToggles(){$('btnSound').classList.toggle('off',!S.sound);$('btnVoice').classList.toggle('off',!S.voice)}
+$('btnSound').onclick=()=>{S.sound=!S.sound;save();syncToggles();toast(S.sound?'Sounds on':'Sounds off')};
+$('btnVoice').onclick=()=>{S.voice=!S.voice;save();syncToggles();if(!S.voice)try{speechSynthesis.cancel()}catch(e){};toast(S.voice?"Pip's voice on":"Pip's voice off")};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- navigation ---------- */
+const titles={home:"Today",letter:"Letter s",count:"Count with Pip",feel:"Feelings",move:"Move with Pip",tree:"My tree",explore:"Explore",safari:"Sound Safari",bubbles:"Bubble Pop",parent:"Grown-ups"};
+const init={};let cur='home';let leaveFn=null;
+function go(id,opt){
+  if(leaveFn){leaveFn();leaveFn=null}
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  cur=id;$('barTitle').textContent=titles[id]||"Pip's Tree";
+  window.scrollTo(0,0);
+  init[id]&&init[id](opt);
+}
+$('btnHome').onclick=()=>{try{speechSynthesis.cancel()}catch(e){};go('home')};
+
+/* ---------- 3D tree (canvas, no library) ---------- */
+const Tree=(()=>{
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const segs=[],roots=[],slots=[];
+  const V=(x,y,z)=>({x,y,z});
+  const add=(a,b,k=1)=>V(a.x+b.x*k,a.y+b.y*k,a.z+b.z*k);
+  const norm=a=>{const l=Math.hypot(a.x,a.y,a.z)||1;return V(a.x/l,a.y/l,a.z/l)};
+  function grow(s,dir,len,rad,depth,t0,sector){
+    const e=add(s,dir,len);const dur=depth===0?.2:.13;
+    const seg={s,e,rad,depth,t0,t1:t0+dur,sector};segs.push(seg);
+    if(depth>=2){const n=depth>=4?6:4;for(let i=0;i<n;i++){const k=.55+.45*rnd();slots.push({p:add(add(s,dir,len*k),V(rnd()-.5,rnd()-.35,rnd()-.5),.28),th:seg.t1-.04+rnd()*.06,sector,ph:rnd()*6.28})}}
+    if(depth>=5)return;
+    const kids=depth===0?3:(rnd()<.55?2:3);
+    for(let i=0;i<kids;i++){
+      const az=(depth===0?(i/kids)*6.283+.4:rnd()*6.283);
+      const tilt=depth===0?.75:.45+rnd()*.5;
+      const side=V(Math.cos(az),0,Math.sin(az));
+      const nd=norm(V(dir.x*(1-tilt)+side.x*tilt,dir.y*(1-tilt*.55)+.25,dir.z*(1-tilt)+side.z*tilt));
+      grow(e,nd,len*(.68+rnd()*.12),rad*.62,depth+1,seg.t1+rnd()*.03,depth===0?i:sector);
+    }
+  }
+  grow(V(0,0,0),V(0,1,0),1.55,.17,0,.02,0);
+  function root(s,dir,len,rad,depth,t0){const e=add(s,dir,len);roots.push({s,e,rad,depth,t0,t1:t0+.07});if(depth>=3)return;for(let i=0;i<2;i++){const az=rnd()*6.283;root(e,norm(V(dir.x+Math.cos(az)*.7,dir.y-.2,dir.z+Math.sin(az)*.7)),len*.7,rad*.6,depth+1,t0+.05)}}
+  for(let i=0;i<4;i++){const az=i*1.57+.3;root(V(0,0,0),norm(V(Math.cos(az),-.7,Math.sin(az))),.6,.07,0,0)}
+  slots.sort((a,b)=>a.th-b.th);
+  const sectorCol=['#3f9b4b','#9cc93b','#1f8a70'];
+  slots.forEach((s,i)=>{s.col=sectorCol[s.sector]||'#3f9b4b';s.bloomIdx=i});
+  const MAX=slots.length;
+
+  let theta=.6,phi=.32,autoSpin=true,showRoots=false,skyT=0;
+  let nLeaves=0,G=0,popAt=new Map(),seedOnly=false;
+  function setLeaves(n,pop){
+    n=Math.max(0,Math.min(MAX,n));const old=Math.floor(nLeaves);nLeaves=n;
+    const k=Math.floor(n);G=k<1?Math.min(.06,n*.06):Math.min(1,Math.max(.1+k/360,slots[k-1].th+.03));
+    if(pop){const now=performance.now();for(let i=old;i<k;i++)popAt.set(i,now+(i-old)*420)}
+  }
+  const ctxs=new Map();let active=[];
+  function attach(cv,opts){ctxs.set(cv,Object.assign({mini:false},opts||{}));if(!active.includes(cv))active.push(cv)}
+  function detach(cv){active=active.filter(c=>c!==cv)}
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`};
+  const shade=(h,k)=>{const A=hex(h);return `rgb(${A.map(v=>Math.round(Math.min(255,v*k))).join(',')})`};
+  function draw(cv,now){
+    const o=ctxs.get(cv);const r=cv.getBoundingClientRect();if(!r.width)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    const c=cv.getContext('2d');
+    const top=mix('#8fd3ff','#ff9a6b',skyT),mid=mix('#d8f1ff','#ffd29a',skyT);
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,skyT>.6?mix('#8fd3ff','#6b4f9e',Math.min(1,(skyT-.6)*2.5)):top);g.addColorStop(.62,mid);g.addColorStop(1,mix('#eafaf0','#ffe3c2',skyT));c.fillStyle=g;c.fillRect(0,0,W,H);
+    const sunY=lerp(H*.16,H*.62,skyT);c.fillStyle=mix('#fff3a8','#ff7a3d',skyT);c.beginPath();c.arc(W*.82,sunY,Math.min(W,H)*.07,0,7);c.fill();
+    let tTop=.35,wid=.5;segs.forEach(s=>{if(G>s.t0){const k=Math.min(1,(G-s.t0)/(s.t1-s.t0));tTop=Math.max(tTop,s.s.y+(s.e.y-s.s.y)*k+.3);wid=Math.max(wid,Math.hypot(s.e.x,s.e.z)*k+.3)}});
+    const ht=tTop,bot=showRoots?1.25:.25;
+    const Z=Math.min(H*(o.mini?.72:.7)/(ht+bot),W*.4/wid);
+    const cx=W/2,cy=H*.86-bot*Z;
+    const ct=Math.cos(theta),st=Math.sin(theta),cp=Math.cos(phi),sp=Math.sin(phi);
+    const lift=ht*.4;
+    const P=p=>{const x=p.x*ct+p.z*st,z=-p.x*st+p.z*ct;const y=p.y-lift;const yy=y*cp-z*sp,d=y*sp+z*cp;const f=7/(7+d);return {x:cx+x*f*Z,y:cy-(yy+lift*cp)*f*Z,d,f}};
+    const gr=Math.max(1.3,wid*1.3);c.save();c.beginPath();
+    for(let i=0;i<=40;i++){const a=i/40*6.283;const q=P(V(Math.cos(a)*gr,0,Math.sin(a)*gr));i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y)}
+    c.closePath();
+    if(showRoots){c.fillStyle=mix('#a6794e','#8a5a3a',skyT);c.globalAlpha=.55}else{c.fillStyle=mix('#7cc95a','#6a9e4a',skyT)}
+    c.fill();c.globalAlpha=1;
+    const rootG=Math.min(1,G*6+(nLeaves>0?.4:0));
+    if(showRoots){c.lineCap='round';roots.forEach(s=>{const k=Math.max(0,Math.min(1,(rootG-s.t0*3)/.25));if(!k)return;const a=P(s.s),b=P(add(s.s,V(s.e.x-s.s.x,s.e.y-s.s.y,s.e.z-s.s.z),k));c.strokeStyle='#5b3a22';c.lineWidth=Math.max(1.5,s.rad*Z*a.f*1.6);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()})}
+    c.restore();
+    const items=[];
+    if(G<.05){const q=P(V(0,.05,0));items.push({d:q.d,fn:()=>{c.fillStyle='#8a5a36';c.beginPath();c.ellipse(q.x,q.y,Z*.09,Z*.07,0,0,7);c.fill();if(G>.01){c.strokeStyle='#4caf50';c.lineWidth=Z*.03;c.beginPath();c.moveTo(q.x,q.y-Z*.05);c.quadraticCurveTo(q.x+Z*.08,q.y-Z*.2,q.x+Z*.02,q.y-Z*.3*G/.05);c.stroke()}}})}
+    segs.forEach(s=>{const k=Math.max(0,Math.min(1,(G-s.t0)/(s.t1-s.t0)));if(!k)return;
+      const e=V(lerp(s.s.x,s.e.x,k),lerp(s.s.y,s.e.y,k),lerp(s.s.z,s.e.z,k));const a=P(s.s),b=P(e);
+      const w=Math.max(1.2,s.rad*(.35+.65*G)*(.5+.5*k)*Z*(a.f+b.f));
+      items.push({d:(a.d+b.d)/2+.02,fn:()=>{c.lineCap='round';c.strokeStyle=shade(skyT>.5?'#6a4026':'#7a4b2a',.85+.2*(1-(a.d+b.d)/8));c.lineWidth=w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();if(w>4){c.strokeStyle='rgba(255,220,180,.18)';c.lineWidth=w*.3;c.beginPath();c.moveTo(a.x-w*.2,a.y);c.lineTo(b.x-w*.2,b.y);c.stroke()}}})});
+    const k=Math.floor(nLeaves);
+    for(let i=0;i<k;i++){const s=slots[i];let sc=1;const pa=popAt.get(i);
+      if(pa){const t=(now-pa)/600;if(t<0)continue;if(t<1)sc=1+Math.sin(t*Math.PI)*.6-(1-t)*.6*(1-t);else popAt.delete(i)}
+      const sway=Math.sin(now/900+s.ph)*.03;const q=P(V(s.p.x+sway,s.p.y,s.p.z));
+      const isBloom=i<k&&bloomSet.has(i),isNew=i>=S.base&&cur!=='home'&&!o.mini;
+      const rr=Z*.092*q.f*sc*(isBloom?1.4:1);
+      const col=isBloom?'#ff8fb1':(i>=S.base?'#c9d98a':s.col);
+      items.push({d:q.d,fn:()=>{const lit=.8+.35*(1-(q.d+3)/6);c.fillStyle=shade(col,Math.max(.6,Math.min(1.25,lit))*(skyT>.5?.85:1));c.beginPath();
+        if(isBloom){for(let p=0;p<5;p++){const a=p*1.2566+s.ph;c.moveTo(q.x,q.y);c.arc(q.x+Math.cos(a)*rr*.55,q.y+Math.sin(a)*rr*.55,rr*.5,0,7)}c.fill();c.fillStyle='#ffe36b';c.beginPath();c.arc(q.x,q.y,rr*.28,0,7);c.fill()}
+        else{for(let j=0;j<4;j++){const an=s.ph+j*1.57,ox=q.x+Math.cos(an)*rr*.75,oy=q.y+Math.sin(an)*rr*.5;c.fillStyle=shade(col,Math.max(.6,Math.min(1.25,lit-j*.08))*(skyT>.5?.85:1));c.beginPath();c.ellipse(ox,oy,rr,rr*.6,an,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(q.x-rr*.3,q.y-rr*.3,rr*.4,rr*.22,s.ph,0,7);c.fill()}
+        if(isNew&&sc>1.01){c.strokeStyle='rgba(255,240,150,.9)';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,rr*1.6*sc,0,7);c.stroke()}}})}
+    items.sort((a,b)=>b.d-a.d).forEach(it=>it.fn());
+    if(skyT>.75){c.fillStyle=`rgba(40,20,80,${(skyT-.75)*.6})`;c.fillRect(0,0,W,H)}
+  }
+  let bloomSet=new Set();
+  function setBlooms(n){bloomSet=new Set();for(let i=4,c=0;i<MAX&&c<n;i+=9,c++)bloomSet.add(i)}
+  function loop(now){if(autoSpin&&!drag)theta+=.0022;active.forEach(cv=>draw(cv,now));requestAnimationFrame(loop)}
+  let drag=null;
+  function bindDrag(el){
+    el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:theta,p:phi};el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointermove',e=>{if(!drag)return;theta=drag.t+(e.clientX-drag.x)*.008;phi=Math.max(-.05,Math.min(.9,drag.p+(e.clientY-drag.y)*.004))});
+    el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null);
+  }
+  requestAnimationFrame(loop);
+  return {attach,detach,setLeaves,setBlooms,bindDrag,MAX,
+    sky:t=>skyT=t,getSky:()=>skyT,roots:v=>showRoots=v,getRoots:()=>showRoots,get n(){return nLeaves}};
+})();
+Tree.setBlooms(S.blossoms);Tree.setLeaves(leaves());
+Tree.attach($('cvHome'),{mini:true});
+Tree.attach($('cvTree'));
+Tree.bindDrag($('cvTree'));
+
+/* ---------- home ---------- */
+const STOPS=[
+  {k:'letter',ic:'🐍',bg:'#e3f6dc',t:'Letter s',d:'Reading · 10 min'},
+  {k:'count',ic:'🌰',bg:'#fff1cf',t:'Count with Pip',d:'Math · 10 min'},
+  {k:'feel',ic:'💛',bg:'#ffe4ec',t:'Feelings',d:'Heart · 10 min'},
+  {k:'move',ic:'🐸',bg:'#dff1ff',t:'Move with Pip',d:'Body · 5 min'}];
+init.home=()=>{
+  const nextIdx=STOPS.findIndex(s=>!S.done[s.k]);
+  $('path').innerHTML=STOPS.map((s,i)=>`<button class="stop ${S.done[s.k]?'done':''} ${i===nextIdx?'next':''}" data-k="${s.k}"><span class="ic" style="background:${s.bg}">${s.ic}</span><span><span class="t">${s.t}</span><br><span class="d">${s.d}</span></span><span class="chk">${S.done[s.k]?'✓':''}</span></button>`).join('');
+  $('path').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{sfx('tap');go(b.dataset.k)});
+  $('btnExplore').classList.toggle('alt',!allDone());$('btnExplore').classList.toggle('sun',allDone());
+  $('btnExplore').textContent=allDone()?'Explore and play':'Explore opens after today';
+  const msg=allDone()?"You finished today's path! Want to explore and play?":nextIdx===0?"Good morning! Ready for today's adventure? Let's start with a new letter.":`Nice work! Next up: ${STOPS[nextIdx].t}.`;
+  $('homeSay').textContent=msg;
+  $('homeTreeChip').textContent=`Day ${S.day} · ${leaves()} leaves`;
+  Tree.sky(0);Tree.roots(false);Tree.setBlooms(S.blossoms);Tree.setLeaves(S.base+(S.revealed?S.today:0));
+};
+$('homeTree').onclick=()=>go('tree');
+$('btnExplore').onclick=()=>{if(!allDone()){sfx('bad');say("Explore opens after you finish today's path. You can do it!");toast("Explore opens after today's path");return}go('explore')};
+{let h=null,t0=0;const b=$('btnGate'),bar=b.querySelector('i');
+  const stop=()=>{cancelAnimationFrame(h);h=null;bar.style.width='0'};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();t0=performance.now();const step=()=>{const p=(performance.now()-t0)/2000;bar.style.width=Math.min(100,p*100)+'%';if(p>=1){stop();go('parent')}else h=requestAnimationFrame(step)};h=requestAnimationFrame(step)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('click',e=>e.preventDefault());}
+
+function completeStop(k){
+  if(!S.done[k]){S.done[k]=true;S.today++;S.revealed=false;if(k==='letter')S.stars.s=Math.max(S.stars.s,2);save()}
+  sfx('leaf');
+  if(allDone()){go('tree',{reveal:true})}
+  else{go('home');toast('A new leaf is waiting for sunset!')}
+}
+
+/* ---------- letter lesson ---------- */
+let lStep=0;
+function showL(i){lStep=i;document.querySelectorAll('#s-letter .step').forEach(s=>s.classList.toggle('on',+s.dataset.s===i));
+  $('lSteps').innerHTML=[0,1,2,3,4].map(j=>`<b class="${j<i?'done':j===i?'on':''}"></b>`).join('');
+  ({0:meet,1:hear,2:find,3:form,4:use})[i]();}
+document.querySelectorAll('#s-letter [data-next]').forEach(b=>b.onclick=()=>{sfx('good');showL(lStep+1)});
+init.letter=()=>showL(0);
+function meet(){say("This is {s}. It says /s/, like a snake! Sam the snake slides in the sand. /s/! Wave your hand like a snake and say it with me.")}
+$('sayS').onclick=()=>say("/s/. /s/. Sam the snake says /s/.");
+/* hear */
+const HEAR=[{e:'☀️',w:'sun',y:1},{e:'🐟',w:'fish',y:0},{e:'🧦',w:'sock',y:1},{e:'🗺️',w:'map',y:0},{e:'🦭',w:'seal',y:1},{e:'🌙',w:'moon',y:0}];
+let hi=0,hq=[];
+function hear(){hq=shuffle(HEAR.slice());hi=0;say("Smile, keep your teeth close, and let the air hiss out. /s/. Does this word start with /s/?");setTimeout(showPic,2600)}
+function showPic(){const p=hq[hi];$('picCard').textContent=p.e;$('picCard').classList.remove('pop');void $('picCard').offsetWidth;$('picCard').classList.add('pop');$('picWord').textContent=p.w;$('hearCount').textContent=`${hi+1} of ${hq.length}`;say(p.w+'. Does '+p.w+' start with /s/?')}
+$('picCard').onclick=()=>say(hq[hi].w);
+let hLock=false;
+function answer(y){if(hLock)return;hLock=true;const p=hq[hi];
+  if(!!p.y===y){sfx('good');say(p.y?`Yes! ${p.w} starts with /s/.`:`Right! ${p.w} does not start with /s/.`)}
+  else{sfx('bad');$('picCard').classList.add('shake');setTimeout(()=>$('picCard').classList.remove('shake'),400);say(p.y?`Listen: /s/, ${p.w}. ${p.w} starts with /s/!`:`Listen: ${p.w}. That starts with a different sound.`)}
+  hi++;setTimeout(()=>{hLock=false;hi<hq.length?showPic():showL(2)},2300)}
+$('hearYes').onclick=()=>answer(true);$('hearNo').onclick=()=>answer(false);
+/* find */
+function makeBubbles(field,letters,target,onDone,refill){
+  field.innerHTML='';const rect=field.getBoundingClientRect();const W=rect.width||600,H=rect.height||400;
+  const cols=Math.max(3,Math.floor(W/120)),rows=Math.ceil(letters.length/cols);
+  shuffle(letters).forEach((L,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=L;b.setAttribute('aria-label','bubble '+L);
+    const cx=(i%cols+.5)/cols,cyy=(Math.floor(i/cols)+.5)/rows;
+    b.style.left=`calc(${cx*100}% - 48px + ${(Math.random()-.5)*30}px)`;b.style.top=`calc(${cyy*100}% - 48px + ${(Math.random()-.5)*24}px)`;b.style.animationDelay=(-Math.random()*4)+'s';
+    b.onclick=()=>{if(L.toLowerCase()===target){sfx('pop');b.classList.add('gone');const left=[...field.querySelectorAll('.bub:not(.gone)')].filter(x=>x.textContent.toLowerCase()===target).length;if(!left)onDone()}
+      else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say(`That one is {${L}}. Look for /${target}/.`)}};
+    field.appendChild(b)});
+}
+function find(){say("Pop every bubble with {s}. Big {S} counts too!");requestAnimationFrame(()=>makeBubbles($('findField'),['s','s','s','S','z','a','c','e','5','x','t','n'],'s',()=>{say("You found them all!");setTimeout(()=>showL(3),1400)}))}
+/* form */
+const cv=$('cvTrace'),cx2=cv.getContext('2d');
+function bez(p0,p1,p2,p3,n){const o=[];for(let i=0;i<n;i++){const t=i/(n-1),u=1-t;o.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return o}
+const GP=[...bez([205,95],[190,70],[110,70],[105,110],22),...bez([105,110],[100,150],[200,150],[200,195],22).slice(1),...bez([200,195],[200,235],[115,240],[95,210],22).slice(1)].map(([x,y])=>[x*2,y*2]);
+let user=[],drawing=false,round=0,anim=null;
+function drawTrace(extra){
+  cx2.clearRect(0,0,600,600);
+  cx2.strokeStyle='#e6efe3';cx2.lineWidth=2;cx2.setLineDash([10,10]);[150,300,450].forEach(y=>{cx2.beginPath();cx2.moveTo(30,y);cx2.lineTo(570,y);cx2.stroke()});cx2.setLineDash([]);
+  cx2.lineCap='round';cx2.lineJoin='round';
+  cx2.globalAlpha=round===0?1:.22;cx2.strokeStyle='#dfe9dc';cx2.lineWidth=58;cx2.beginPath();GP.forEach(([x,y],i)=>i?cx2.lineTo(x,y):cx2.moveTo(x,y));cx2.stroke();
+  cx2.strokeStyle='#b8cdb3';cx2.lineWidth=4;cx2.setLineDash([4,14]);cx2.stroke();cx2.setLineDash([]);cx2.globalAlpha=1;
+  if(round===0){[[8,'1'],[34,''],[56,'']].forEach(([i])=>{const a=GP[i],b=GP[i+2];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);cx2.save();cx2.translate(a[0],a[1]);cx2.rotate(ang);cx2.fillStyle='#9bb894';cx2.beginPath();cx2.moveTo(14,0);cx2.lineTo(-8,-10);cx2.lineTo(-8,10);cx2.fill();cx2.restore()})}
+  cx2.fillStyle='#3fae4f';cx2.beginPath();cx2.arc(GP[0][0],GP[0][1],22,0,7);cx2.fill();cx2.fillStyle='#fff';cx2.font='600 24px Fredoka,sans-serif';cx2.textAlign='center';cx2.textBaseline='middle';cx2.fillText('1',GP[0][0],GP[0][1]+1);
+  const pts=extra||user;if(pts.length>1){cx2.strokeStyle='#ff6b4a';cx2.lineWidth=26;cx2.beginPath();pts.forEach(([x,y],i)=>i?cx2.lineTo(x,y):cx2.moveTo(x,y));cx2.stroke()}
+}
+const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*600]};
+cv.addEventListener('pointerdown',e=>{if(anim)return;e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;user=[pos(e)];drawTrace()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;user.push(pos(e));drawTrace()});
+cv.addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;checkTrace()});
+function checkTrace(){
+  if(user.length<5){return}
+  const near=user.map(([x,y])=>{let bi=-1,bd=1e9;GP.forEach(([gx,gy],i)=>{const d=Math.hypot(gx-x,gy-y);if(d<bd){bd=d;bi=i}});return bd<62?bi:-1});
+  const startOk=Math.hypot(user[0][0]-GP[0][0],user[0][1]-GP[0][1])<70;
+  const hit=new Set();GP.forEach(([gx,gy],i)=>{if(user.some(([x,y])=>Math.hypot(gx-x,gy-y)<52))hit.add(i)});
+  const seq=near.filter(i=>i>=0);let up=0;for(let i=1;i<seq.length;i++)if(seq[i]>=seq[i-1]-3)up++;
+  const ordered=seq.length>4&&up/(seq.length-1)>.85;const cover=hit.size/GP.length;
+  if(!startOk){sfx('bad');say("Start at the green dot, at the top.",$('formSay'));return}
+  if(!ordered){sfx('bad');say("Follow the arrows. Curve back, around, and back again.",$('formSay'));return}
+  if(cover<.8){sfx('bad');say("Almost! Trace the whole {s}, all the way to the end.",$('formSay'));return}
+  sfx('good');round++;
+  if(round===1){say("Beautiful! Now try it with the line faded away.",$('formSay'));setTimeout(()=>{user=[];drawTrace()},900)}
+  else{say("You wrote {s} all by yourself!",$('formSay'));setTimeout(()=>showL(4),1500)}
+}
+$('clearTrace').onclick=()=>{user=[];drawTrace()};
+$('showMe').onclick=()=>{if(anim)return;say("Start at the top. Curve back, around, and back again.",$('formSay'));let i=0;const pts=[];anim=setInterval(()=>{pts.push(GP[i]);drawTrace(pts);i++;if(i>=GP.length){clearInterval(anim);anim=null;setTimeout(()=>{user=[];drawTrace();say("Your turn! Start at the green dot.",$('formSay'))},700)}},45)};
+function form(){round=0;user=[];drawTrace();say("Watch me first. Tap show me. Then trace the {s} with your finger, starting at the green dot.",$('formSay'))}
+/* use */
+const TL=[['s','/s/'],['a','/a/'],['t','/t/']];let tapped=new Set();
+function use(){tapped=new Set();$('readOut').textContent='';$('readIt').disabled=true;$('readIt').style.display='';$('letterDone').style.display='none';
+  $('tiles').innerHTML=TL.map(([l],i)=>`<button class="tile" data-i="${i}">${l}</button>`).join('');
+  $('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sfx('tap');say(TL[i][1]);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),600);tapped.add(i);if(tapped.size===3)$('readIt').disabled=false});
+  say("You already know {a} and {t}. Tap each letter, then read the word!")}
+$('readIt').onclick=()=>{const ts=[...$('tiles').children];ts.forEach((t,i)=>setTimeout(()=>{t.classList.add('lit');sfx('tap')},i*450));
+  setTimeout(()=>{ts.forEach(t=>t.classList.remove('lit'));$('readOut').innerHTML='sat 🐍🪨';say("/s/ /a/ /t/. Sat! Sam the snake sat on a rock. You read your first word with {s}!");$('readIt').style.display='none';$('letterDone').style.display=''},1500)};
+$('letterDone').onclick=()=>completeStop('letter');
+
+/* ---------- count ---------- */
+let cr=0;const CR=[3,5,4];
+init.count=()=>{cr=0;countRound()};
+function countRound(){const n=CR[cr];let c=0;$('nums').innerHTML='';
+  say(`Help me count my acorns! Tap each one and count out loud.`,$('countSay'));
+  $('acorns').innerHTML=Array.from({length:n},()=>`<button class="acorn">🌰</button>`).join('');
+  $('acorns').querySelectorAll('.acorn').forEach(a=>a.onclick=()=>{if(a.classList.contains('c'))return;c++;a.classList.add('c');a.insertAdjacentHTML('beforeend',`<b>${c}</b>`);sfx('tap');say(String(c));
+    if(c===n)setTimeout(()=>{say('How many acorns are there?',$('countSay'));$('nums').innerHTML=shuffle([n-1,n,n+1]).map(v=>`<button class="num pop">${v}</button>`).join('');
+      $('nums').querySelectorAll('.num').forEach(b=>b.onclick=()=>{if(+b.textContent===n){sfx('good');say(`Yes! ${n} acorns.`,$('countSay'));cr++;setTimeout(()=>cr<CR.length?countRound():completeStop('count'),1600)}else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say("Let's count them again together.")}})},700)})}
+
+/* ---------- feelings ---------- */
+const FEEL=[
+ {scene:'🐭🧱💥',story:'Milo built a tall block tower. Then it fell down!',q:'How might Milo feel?',a:[['😢','Sad',1],['😄','Happy',0],['😤','Frustrated',1]],q2:'What could you do?',a2:[['🤝','Help him build it again',1],['😂','Laugh at him',0],['🚶','Walk away',0]]},
+ {scene:'🐰🍎🦉',story:'Rosa the bunny shared her apple with Pip.',q:'How might Pip feel?',a:[['😊','Happy',1],['😠','Angry',0],['🥰','Thankful',1]],q2:'What could Pip say?',a2:[['🙏','Thank you, Rosa!',1],['🙄','Nothing',0],['😋','I want more!',0]]}];
+let fi=0,fpart=0;
+init.feel=()=>{fi=0;fpart=0;feelShow()};
+function feelShow(){const f=FEEL[fi];$('feelScene').textContent=f.scene;const q=fpart?f.q2:f.q,a=fpart?f.a2:f.a;
+  say(fpart?q:`${f.story} ${q}`,$('feelSay'));$('feelSay').textContent=fpart?'Good thinking! One more question.':f.story;$('feelQ').textContent=q;
+  $('feelOpts').innerHTML=a.map(([e,t,ok])=>`<button class="opt pop" data-ok="${ok}"><span>${e}</span>${t}</button>`).join('');
+  $('feelOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.ok==='1'){sfx('good');b.classList.add('good');say(fpart?'That is a kind choice!':'Yes, that makes sense.');setTimeout(()=>{if(!fpart)fpart=1;else{fpart=0;fi++}fi<FEEL.length?feelShow():completeStop('feel')},1700)}else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say(fpart?'Hmm. How would that make them feel? Try another.':'Think about how you would feel. Try another.')}})}
+
+/* ---------- move ---------- */
+const MOVES=[['🐍','Slither like a snake. /s/!'],['🐸','Jump like a frog!'],['🌳','Stretch up tall like a tree.']];let mi=0,mt=null;
+init.move=()=>{mi=0;moveShow()};
+function moveShow(){const [e,t]=MOVES[mi];$('moveIc').textContent=e;say(t,$('moveSay'));const bar=$('moveBar');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='width 8s linear';bar.style.width='100%';clearTimeout(mt);mt=setTimeout(nextMove,8000)}
+function nextMove(){clearTimeout(mt);mi++;if(mi<MOVES.length)moveShow();else completeStop('move')}
+$('moveSkip').onclick=nextMove;
+
+/* ---------- tree view, reveal, time-lapse ---------- */
+let tlRun=null;
+function stopTL(){if(tlRun){cancelAnimationFrame(tlRun);tlRun=null}}
+init.tree=(opt)=>{
+  stopTL();$('revealMsg').classList.remove('on');Tree.roots(false);$('rootBtn').textContent='Show roots';
+  Tree.setBlooms(S.blossoms);
+  if(opt&&opt.reveal&&!S.revealed){$('treeBot').style.visibility='hidden';reveal()}
+  else{$('treeBot').style.visibility='visible';Tree.sky(allDone()&&S.revealed?.85:0);Tree.setLeaves(S.base+(S.revealed?S.today:0));$('treeDay').textContent=`Day ${S.day} · ${Math.floor(Tree.n)} leaves`;if(opt&&opt.timelapse)setTimeout(timelapse,400)}
+};
+function reveal(){
+  Tree.sky(0);Tree.setLeaves(S.base);$('treeDay').textContent=`Day ${S.day}`;
+  say("Look what you grew today!",$('revealMsg'));$('revealMsg').classList.add('on');
+  setTimeout(()=>{Tree.setLeaves(S.base+S.today,true);sfx('leaf');$('treeDay').textContent=`Day ${S.day} · ${S.base+S.today} leaves`},1500);
+  setTimeout(()=>{S.revealed=true;S.stars.s=Math.max(S.stars.s,2);save();const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/4000);Tree.sky(p*.85);if(p<1)tlRun=requestAnimationFrame(step);else tlRun=null};step();
+    say(`You grew ${S.today} new leaves today. The sun is setting, and Pip is getting sleepy. See you tomorrow!`,$('revealMsg'))},1500+S.today*420+900);
+  setTimeout(()=>{$('treeBot').innerHTML='<button class="btn sun" id="rvExplore">Explore and play</button><button class="btn alt" id="rvHome">Home</button>';$('treeBot').style.visibility='visible';$('rvExplore').onclick=()=>go('explore');$('rvHome').onclick=()=>go('home')},1500+S.today*420+5200);
+}
+function resetTreeBot(){$('treeBot').innerHTML='<button class="btn alt" id="tlBtn">Watch it grow</button><button class="btn alt" id="rootBtn">Show roots</button>';$('tlBtn').onclick=timelapse;$('rootBtn').onclick=toggleRoots}
+function toggleRoots(){Tree.roots(!Tree.getRoots());$('rootBtn').textContent=Tree.getRoots()?'Hide roots':'Show roots';if(Tree.getRoots())say("These are your roots: letters, counting, listening and feelings. Everything grows from them!")}
+function timelapse(){
+  stopTL();const target=S.base+(S.revealed?S.today:0);const hist=[0,...S.hist,...(S.revealed&&S.today?[target]:[])];
+  Tree.sky(0);const dur=Math.max(5000,hist.length*600),t0=performance.now();say("Watch your tree grow, from a tiny seed!");
+  const step=()=>{const p=Math.min(1,(performance.now()-t0)/dur);const f=p*(hist.length-1),i=Math.floor(f),fr=f-i;const n=i>=hist.length-1?hist[hist.length-1]:hist[i]+(hist[i+1]-hist[i])*fr;
+    Tree.setLeaves(Math.max(.01,n+(p<.08?p*0:0)));$('treeDay').textContent=p<.06?'Planting the seed':`Day ${Math.min(S.day,Math.max(1,Math.round(f)))} · ${Math.floor(n)} leaves`;
+    if(p<1)tlRun=requestAnimationFrame(step);else{tlRun=null;Tree.setLeaves(target);$('treeDay').textContent=`Day ${S.day} · ${target} leaves`}};
+  Tree.setLeaves(0);setTimeout(()=>{tlRun=requestAnimationFrame(step)},300);
+}
+resetTreeBot();
+const leaveTree=()=>{stopTL();resetTreeBot()};
+
+/* ---------- explore ---------- */
+const CAP=30*60*1000;let exT=0,exTimer=null;
+function exClock(){const left=Math.max(0,CAP-S.exploreMs);$('exploreClock').textContent=`Explore time left today: ${Math.ceil(left/60000)} min`}
+function startExTime(){exT=performance.now();exTimer=setInterval(()=>{const now=performance.now();S.exploreMs+=now-exT;exT=now;save();if(S.exploreMs>=CAP){clearInterval(exTimer);toast('Explore time is done for today');go('home')}},5000)}
+function stopExTime(){if(exTimer){clearInterval(exTimer);S.exploreMs+=performance.now()-exT;save();exTimer=null}}
+const GAMES=[
+ {k:'safari',e:'🐑',t:'Sound Safari',d:'Herd the sheep that make the sound'},
+ {k:'bubbles',e:'🫧',t:'Bubble Pop',d:'Pop the letters Pip calls out'},
+ {e:'🌻',t:'Letter Garden',d:'Coming soon',soon:1},{e:'🎣',t:'Go Fishing',d:'Coming soon',soon:1},
+ {e:'👾',t:'Feed the Monster',d:'Coming soon',soon:1},{e:'🚂',t:'Letter Train',d:'Coming soon',soon:1},
+ {e:'🃏',t:'Memory Match',d:'Coming soon',soon:1},{e:'🧱',t:'Letter Builder',d:'Coming soon',soon:1}];
+init.explore=()=>{exClock();say("Pick a game! These are just for fun, and they help your leaves grow strong.");
+  $('games').innerHTML=GAMES.map((g,i)=>`<button class="game ${g.soon?'soon':''}" data-i="${i}"><span class="e">${g.e}</span><span class="t">${g.t}</span><span class="d">${g.d}</span></button>`).join('');
+  $('games').querySelectorAll('.game').forEach(b=>b.onclick=()=>{const g=GAMES[+b.dataset.i];if(g.soon){toast(`${g.t} is on the list for the real app`);return}go(g.k)})};
+
+/* safari */
+const SOUNDS={s:'/s/',a:'/a/',t:'/t/',m:'/m/'};let sTarget='s',sLeft=0;
+init.safari=()=>{startExTime();safRound()};
+function safRound(){sTarget=['s','a','t','m'][Math.floor(Math.random()*4)];const f=$('field');f.querySelectorAll('.sheep').forEach(x=>x.remove());
+  const pool=shuffle(['s','a','t','m'].filter(x=>x!==sTarget)).slice(0,3);const L=shuffle([sTarget,sTarget,sTarget,...pool,pool[0]]);sLeft=3;let inPen=0;
+  const W=f.clientWidth,H=f.clientHeight;
+  L.forEach((l,i)=>{const d=document.createElement('button');d.className='sheep';d.innerHTML=`<span class="w">🐑</span><span class="l">${l}</span>`;d.setAttribute('aria-label','sheep with letter '+l);
+    const col=i%4,row=Math.floor(i/4);d.style.left=(W*.04+col*(W*.6/4)+Math.random()*16)+'px';d.style.top=(H*.08+row*(H*.42)+Math.random()*20)+'px';
+    d.onclick=()=>{if(d.dataset.in)return;if(l===sTarget){sfx('good');d.dataset.in=1;const pr=$('pen');d.style.left=(pr.offsetLeft+12+(inPen%3)*(pr.clientWidth/3.4))+'px';d.style.top=(pr.offsetTop+34+Math.floor(inPen/3)*60)+'px';d.style.transform='scale(.8)';inPen++;sLeft--;
+      if(!sLeft){say(`All the ${SOUNDS[sTarget]} sheep are home!`,$('safSay'));setTimeout(safRound,2200)}}
+      else{sfx('bad');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);say(`Baa! That sheep says ${SOUNDS[l]}.`)}};
+    f.appendChild(d)});
+  say(`Find the sheep that say ${SOUNDS[sTarget]}.`,$('safSay'));$('safSay').innerHTML=`Find the sheep that say <b>${sTarget}</b>.`}
+$('safHear').onclick=()=>say(`Find the sheep that say ${SOUNDS[sTarget]}.`);
+
+/* bubble play */
+init.bubbles=()=>{startExTime();bpRound()};
+function bpRound(){const t=['s','a','t','m'][Math.floor(Math.random()*4)];const look={s:['z','c','5'],a:['o','e','d'],t:['f','l','i'],m:['n','w','h']}[t];
+  const letters=[t,t,t,t.toUpperCase(),...look,...look.slice(0,2),'x'];
+  say(`Pop the bubbles that say ${SOUNDS[t]}.`,$('bpSay'));$('bpSay').innerHTML=`Pop the bubbles with <b>${t}</b>.`;
+  requestAnimationFrame(()=>makeBubbles($('bpField'),letters,t,()=>{say('Pop pop pop! Here come more bubbles.');setTimeout(bpRound,1500)}))}
+
+/* ---------- parent ---------- */
+const SK=[['s','Letter s: sound and writing'],['a','Letter a'],['t','Letter t'],['m','Letter m'],['count5','Counting to 5'],['shapes','Circle, square, triangle'],['listen','Listening: following 2 steps'],['feel','Naming feelings']];
+const st=n=>'★'.repeat(n)+'<s>'+'★'.repeat(5-n)+'</s>';
+init.parent=()=>{
+  const coreMin=Object.values(S.done).filter(Boolean).length*10-(S.done.move?5:0),exMin=Math.round(S.exploreMs/60000);
+  const m=(l,v,max,c)=>`<div class="meter"><div class="top"><span>${l}</span><span>${v} of ${max} min</span></div><div class="bar"><i style="width:${Math.min(100,v/max*100)}%;background:${c}"></i></div></div>`;
+  $('pToday').innerHTML=`<p style="margin:0 0 4px">Day ${S.day}: ${Object.values(S.done).filter(Boolean).length} of 4 stops done</p>`+m('Core (goal 40 or less)',coreMin,40,'#3f9b4b')+m('Enrichment (cap 90)',0,90,'#9cc93b')+m('Explore (cap 30)',exMin,30,'#ffc93c')+`<p class="pnote">Screen time today: ${coreMin+exMin} of 120 min allowed.</p>`;
+  $('pSkills').innerHTML=SK.map(([k,l])=>`<div class="skill"><span>${l}</span><span class="stars">${st(S.stars[k])}</span></div>`).join('');
+  $('pBloom').innerHTML=['Letter a mastered (5 stars)','Letter m mastered (5 stars)','Listening: following 2 steps mastered','Letter s started today'].map(x=>`<li>${x}</li>`).join('');
+  $('pFollow').innerHTML=S.followDone?`<p>Scavenger hunt confirmed: a fruit will grow on the Language branch. 🍎</p>`:`<p style="margin-top:0"><b>Letter s hunt:</b> find 3 things at home that start with /s/ (sock, spoon, sofa). Then have your child draw one.</p><p class="pnote">Printable tracing sheet for s, with start dots, is ready to print in the real app.</p><button class="btn" id="pConfirm">We did it</button>`;
+  pickVoice();$('pVoice').innerHTML=voices.length?voices.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${voice&&v.name===voice.name?'selected':''}>${v.name.replace(/</g,'&lt;')}</option>`).join(''):'<option>No voices found</option>';
+  const pc=$('pConfirm');if(pc)pc.onclick=()=>{S.followDone=true;save();sfx('leaf');init.parent()};
+};
+$('pVoice').onchange=e=>{S.voiceName=e.target.value;save();pickVoice();say('Hi! I am Pip. This is {s}. It says /s/, like a snake.')};
+$('pVoiceTest').onclick=()=>say('Hi! I am Pip. This is {s}. It says /s/, like a snake.');
+$('pTimelapse').onclick=()=>go('tree',{timelapse:true});
+$('pFinish').onclick=()=>{Object.keys(S.done).forEach(k=>{if(!S.done[k]){S.done[k]=true;S.today++}});S.revealed=false;save();go('tree',{reveal:true})};
+$('pNewDay').onclick=()=>{if(S.today){S.base+=S.today;S.hist.push(S.base)}S.today=0;S.day++;S.done={letter:false,count:false,feel:false,move:false};S.revealed=false;S.exploreMs=0;S.followDone=false;if(S.stars.s<5&&S.day%2===0)S.stars.s++;if(S.day%3===0)S.blossoms++;save();toast(`Good morning! Day ${S.day}`);go('home')};
+$('pReset').onclick=()=>{S=fresh();save();syncToggles();toast('Demo reset');go('home')};
+
+/* leave hooks */
+const leaves_={move:()=>clearTimeout(mt),tree:leaveTree,safari:stopExTime,bubbles:stopExTime,letter:()=>{if(anim){clearInterval(anim);anim=null}}};
+const _go=go;
+go=function(id,opt){const l=leaves_[cur];if(l)l();_go(id,opt)};
+$('btnHome').onclick=()=>{try{speechSynthesis.cancel()}catch(e){};go('home')};
+$('homeTree').onclick=()=>go('tree');
+
+window.__lines=()=>{
+  const L=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\n');
+  const lit=[...L.matchAll(/say\(\s*(["'])((?:(?!\1).)*)\1/g)].map(m=>m[2]);
+  const ws=HEAR.map(h=>h.w);
+  const dyn=[...ws,...ws.flatMap(w=>[`${w}. Does ${w} start with /s/?`,`Yes! ${w} starts with /s/.`,`Right! ${w} does not start with /s/.`,`Listen: /s/, ${w}. ${w} starts with /s/!`,`Listen: ${w}. That starts with a different sound.`])];
+  const wrong={s:['z','a','c','e','5','x','t','n'],a:['o','e','d','x','s','t','m'],t:['f','l','i','x','s','a','m'],m:['n','w','h','x','s','a','t']};
+  for(const [tg,ls] of Object.entries(wrong))for(const l of ls)dyn.push(`That one is {${l}}. Look for /${tg}/.`);
+  ['1','2','3','4','5'].forEach(n=>dyn.push(n));[2,3,4,5].forEach(n=>dyn.push(`Yes! ${n} acorns.`));
+  for(const x of ['s','a','t','m'])dyn.push(`Find the sheep that say /${x}/.`,`All the /${x}/ sheep are home!`,`Baa! That sheep says /${x}/.`,`Pop the bubbles that say /${x}/.`,`/${x}/`);
+  for(let n=1;n<=6;n++)dyn.push(`You grew ${n} new leaves today. The sun is setting, and Pip is getting sleepy. See you tomorrow!`);
+  FEEL.forEach(f=>dyn.push(`${f.story} ${f.q}`,f.q2));MOVES.forEach(m=>dyn.push(m[1]));
+  dyn.push('Help me count my acorns! Tap each one and count out loud.','How many acorns are there?','Pop pop pop! Here come more bubbles.','That is a kind choice!','Yes, that makes sense.','Hmm. How would that make them feel? Try another.','Think about how you would feel. Try another.');
+  const out=new Map();[...lit,...dyn].forEach(t=>segs(t).forEach(p=>{if(p.t)out.set(p.t,clipFile(p.t))}));
+  return [...out].map(([text,file])=>({text,file}));
+};
+window.__segs=segs;
+syncToggles();go('home');
+}
+</script>
+</body>
+</html>
