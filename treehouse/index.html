@@ -234,6 +234,7 @@ section.on{display:flex}
 .agrid{display:grid;grid-template-columns:repeat(5,auto);gap:4px 6px;font-size:clamp(30px,5.4vw,48px);line-height:1.1;background:#ffffffb0;border-radius:22px;padding:10px 14px;box-shadow:0 6px 14px #0b2a4a22}
 .agrid span{filter:drop-shadow(0 3px 2px #0003)}.agrid .gone{opacity:.22;filter:grayscale(1)}
 .agroups{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.agroups b{font-size:54px;color:#fff;text-shadow:0 3px 0 #0003}
+.agrid:empty{min-width:64px;min-height:60px}
 .agroups .agrid{font-size:clamp(24px,4vw,38px)}
 .eq{font-size:clamp(44px,8vw,70px);font-weight:700;background:#fff;border-radius:24px;padding:4px 28px;box-shadow:0 8px 0 #c9d3e3}
 .aans{min-width:100px!important;min-height:100px!important}
@@ -1222,14 +1223,42 @@ $('#mcard').addEventListener('click',e=>{
 });
 
 /* one question: n is the answer, html the picture */
+// Fact deck: built 10 at a time so every block of 10 spreads the answers evenly
+// and always holds at least one zero fact (0 + x, x + 0, x - 0, x - x) and one doubles fact (1 + 1, 2 + 2...).
+function arcBlock(g,M,lo){
+  const ans=[];let pool=[];
+  const base=g==='count'?range(lo,M):g==='add'?range(1,M):range(0,M-1);
+  while(ans.length<10){if(!pool.length)pool=shuf(base);ans.push(pool.pop())}
+  if(g==='count')return ans.map(n=>({n}));
+  const kinds=ans.map(()=>'any'),zi=rnd(10);kinds[zi]='zero';
+  let di=shuf(range(0,9)).find(i=>i!==zi&&(g==='add'?ans[i]%2===0&&ans[i]>=2:ans[i]>=1&&ans[i]*2<=M));
+  if(di===undefined){di=(zi+1+rnd(9))%10;ans[di]=g==='add'?2*(1+rnd(Math.min(3,Math.floor(M/2)))):1+rnd(Math.min(3,Math.floor(M/2)))}
+  kinds[di]='double';
+  return ans.map((n,i)=>{const k=kinds[i];let a,b;
+    if(g==='add'){
+      if(k==='zero'){a=rnd(2)?0:n;b=n-a}
+      else if(k==='double'){a=b=n/2}
+      else{a=n<2?rnd(2)*n:1+rnd(n-1);b=n-a}
+    }else{
+      if(k==='zero'){if(n===0){a=1+rnd(M);b=a}else{a=n;b=0}}
+      else if(k==='double'){a=2*n;b=n}
+      else{a=n+1+rnd(M-n);b=a-n}
+    }
+    return {n,a,b}});
+}
 function arcQ(g,lv){
-  const M=ALV[lv-1],c=pick(CRIT),it=k=>`<div class="agrid">${Array.from({length:k},()=>`<span>${c[0]}</span>`).join('')}</div>`;
-  let n,html;
-  if(g==='count'){const lo=[1,4,6,9][lv-1];n=lo+rnd(M-lo+1);html=it(n);}
-  else if(g==='add'){const a=1+rnd(M-1),b=1+rnd(M-a);n=a+b;
-    html=`<div class="eq">${a} + ${b} = ?</div><div class="agroups">${it(a)}<b>+</b>${it(b)}</div>`;}
-  else{const a=2+rnd(M-1),b=1+rnd(a-1);n=a-b;
-    html=`<div class="eq">${a} − ${b} = ?</div><div class="agrid">${Array.from({length:a},(_,i)=>`<span class="${i>=n?'gone':''}">${c[0]}</span>`).join('')}</div>`;}
+  const M=ALV[lv-1],lo=[1,4,6,9][lv-1],key=g+lv;
+  if(A.bagKey!==key){A.bagKey=key;A.bag=[]}
+  if(!A.bag.length)A.bag=arcBlock(g,M,lo);
+  // avoid the very same question twice in a row
+  let f=A.bag.pop();const last=A.lastQ;
+  if(last&&f.n===last.n&&f.a===last.a&&A.bag.length){A.bag.unshift(f);f=A.bag.pop()}
+  A.lastQ=f;
+  const c=pick(CRIT),it=k=>`<div class="agrid">${Array.from({length:k},()=>`<span>${c[0]}</span>`).join('')}</div>`;
+  const {n,a,b}=f;let html;
+  if(g==='count')html=it(n);
+  else if(g==='add')html=`<div class="eq">${a} + ${b} = ?</div><div class="agroups">${it(a)}<b>+</b>${it(b)}</div>`;
+  else html=`<div class="eq">${a} − ${b} = ?</div><div class="agrid">${a?Array.from({length:a},(_,i)=>`<span class="${i>=n?'gone':''}">${c[0]}</span>`).join(''):''}</div>`;
   const opts=near(n,0,M+2,3);
   return {n,html:`<div class="apic">${html}</div><div class="row">${opts.map(x=>`<button class="ch aans" data-a="${x}">${x}</button>`).join('')}</div>`};
 }
