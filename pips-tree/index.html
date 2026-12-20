@@ -58,6 +58,10 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
 <style>
 .pipsay{display:flex;align-items:flex-end;gap:12px;margin:0 0 18px}
 .pipsay svg{width:84px;height:92px;flex:none;animation:bob 3s ease-in-out infinite}
+.bubble .w{border-radius:8px;padding:0 2px;margin:0 -2px;transition:background-color .12s,box-shadow .12s,color .12s}
+.bubble .w.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066,0 0 16px 4px rgba(255,214,51,.75);color:#3b2a00}
+.bubble .w.snd{font-weight:600}
+.revealMsg .w.on,.moveSay .w.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066;border-radius:8px}
 .bubble{background:#fff;border:2px solid var(--line);border-radius:22px 22px 22px 6px;padding:12px 18px;font-size:21px;box-shadow:0 4px 0 var(--line);max-width:640px}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .btn{background:var(--leaf);color:#fff;border-radius:18px;padding:14px 26px;font-size:21px;font-weight:600;box-shadow:0 5px 0 var(--leaf2);min-height:56px}
@@ -423,21 +427,56 @@ const clipFile=t=>'v-'+fnv(VOICE_ID+'|'+t)+'.mp3';
 let VO={};fetch('voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VO=j||{}}).catch(()=>{});
 const AU=new Audio();AU.preload='auto';
 let unlocked=false;addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{AU.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';AU.play().catch(()=>{})}catch(e){}},true);
-let sayTok=0;
+let sayTok=0,hiRaf=0;
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const isPunct=x=>/^[.,!?:;]+$/.test(x);
+function render(t){
+  const segOut=[];let html='';
+  t.split(/(\/[a-z]\/)/).forEach(part=>{if(!part)return;
+    const m=part.match(/^\/([a-z])\/$/);
+    if(m){const id='w'+Math.random().toString(36).slice(2,8);html+=`<span class="w snd" data-w="${id}">${SHOW[m[1]]||m[1]}</span>`;segOut.push(Object.assign(SAYAS[m[1]]?{t:SAYAS[m[1]]}:{ph:m[1]},{ids:[id]}));return}
+    const ids=[];
+    html+=part.replace(/\S+/g,w=>{const disp=w.replace(/\{(\w)\}/g,'<b>$1</b>');if(isPunct(w))return w;const id='w'+Math.random().toString(36).slice(2,8);ids.push({id,w:w.replace(/\{(\w)\}/g,(q,l)=>NAME[l]||l)});return `<span class="w" data-w="${id}">${disp}</span>`});
+    const n=norm(part.replace(/\{(\w)\}/g,(q,l)=>NAME[l]||l));
+    if(n&&!isPunct(n))segOut.push({t:n,ids:ids.map(x=>x.id),ws:ids.map(x=>x.w)});
+  });
+  return {html,segs:segOut};
+}
+function activeBubble(){const sc=$('s-'+cur);if(!sc)return null;return [...sc.querySelectorAll('.bubble')].find(b=>b.offsetParent)||null}
+function lightOff(root){if(root)root.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'))}
 function say(t,el){
-  if(el)el.innerHTML=t.replace(/\/([a-z])\//g,(m,l)=>`<b>${SHOW[l]||l}</b>`).replace(/\{(\w)\}/g,'<b>$1</b>');
+  cancelAnimationFrame(hiRaf);
+  const target=el===false?null:(el||activeBubble());
+  const R=render(t);
+  if(target)target.innerHTML=R.html;
   if(!S.voice)return;
   const tok=++sayTok;try{speechSynthesis.cancel()}catch(e){};try{AU.pause()}catch(e){}
-  const parts=segs(t);let i=0;
-  const next=()=>{if(tok!==sayTok||i>=parts.length)return;const p=parts[i++];const nx=parts[i];const gap=(p.ph||(nx&&nx.ph))?380:220;const go=()=>{if(tok===sayTok)setTimeout(()=>{if(tok===sayTok)next()},gap)};
-    if(p.ph){if(VO['/'+p.ph+'/'])clip(VO['/'+p.ph+'/'],go,()=>phon(p.ph,go));else phon(p.ph,go)}
-    else if(VO[p.t])clip(VO[p.t],go,()=>speak(p.t,go));else speak(p.t,go)};
+  const W=id=>target&&target.querySelector(`[data-w="${id}"]`);
+  const parts=R.segs;let i=0;
+  const next=()=>{if(tok!==sayTok)return;if(i>=parts.length){lightOff(target);return}
+    const p=parts[i++];const nx=parts[i];const gap=(p.ph||(nx&&nx.ph))?380:220;
+    const els=p.ids.map(W);
+    const go=()=>{cancelAnimationFrame(hiRaf);lightOff(target);if(tok===sayTok)setTimeout(()=>{if(tok===sayTok)next()},gap)};
+    if(p.ph){els.forEach(e=>e&&e.classList.add('on'));if(VO['/'+p.ph+'/'])clip(VO['/'+p.ph+'/'],go,()=>phon(p.ph,go));else phon(p.ph,go)}
+    else if(VO[p.t])clip(VO[p.t],go,()=>speak(p.t,go,els),els,p.ws||[]);else speak(p.t,go,els)};
   next();
 }
-function clip(file,done,fail){let ok=false;const fin=()=>{if(!ok){ok=true;AU.onended=AU.onerror=null;done()}};
-  try{AU.onended=fin;AU.onerror=()=>{if(!ok){ok=true;fail()}};AU.src='voice/'+file;const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{if(!ok){ok=true;fail()}})}catch(e){fail()}}
-function speak(text,done){if(!text){done();return}
-  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.92;u.pitch=1.02;let ok=false;const fin=()=>{if(!ok){ok=true;setTimeout(done,80)}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,600+text.length*110)}catch(e){done()}}
+function follow(els,ws){
+  if(!els.length)return;
+  const wt=ws.map(w=>{const L=w.replace(/[^a-z0-9]/gi,'').length||1;return {w:L+1.5,pause:/[.!?]$/.test(w)?5:/[,;:]$/.test(w)?2.5:0}});
+  const total=wt.reduce((a,b)=>a+b.w+b.pause,0);let last=-1;
+  const tick=()=>{const d=AU.duration;if(d&&isFinite(d)){const f=Math.min(1,(AU.currentTime/d)*1.02)*total;let acc=0,k=0;
+      for(;k<wt.length;k++){if(f<acc+wt[k].w+wt[k].pause*.35)break;acc+=wt[k].w+wt[k].pause}
+      k=Math.min(k,wt.length-1);if(k!==last){if(els[last])els[last].classList.remove('on');if(els[k])els[k].classList.add('on');last=k}}
+    hiRaf=requestAnimationFrame(tick)};
+  hiRaf=requestAnimationFrame(tick);
+}
+function clip(file,done,fail,els,ws){let ok=false;const fin=()=>{if(!ok){ok=true;AU.onended=AU.onerror=null;done()}};
+  try{AU.onended=fin;AU.onerror=()=>{if(!ok){ok=true;fail()}};AU.src='voice/'+file;const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{if(!ok){ok=true;fail()}});if(els)follow(els,ws||[])}catch(e){fail()}}
+function speak(text,done,els){if(!text){done();return}
+  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.92;u.pitch=1.02;let ok=false,wi=0;const fin=()=>{if(!ok){ok=true;setTimeout(done,80)}};
+    if(els&&els.length){if(els[0])els[0].classList.add('on');u.onboundary=e=>{if(e.name&&e.name!=='word')return;if(els[wi])els[wi].classList.remove('on');wi=Math.min(els.length-1,wi+(e.charIndex>0?1:0));if(els[wi])els[wi].classList.add('on')}}
+    u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,600+text.length*110)}catch(e){done()}}
 function phon(l,done){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
     const t=ac.currentTime+.03,d=.8,pk=l==='s'?.45:.3;const g=ac.createGain();
@@ -624,7 +663,7 @@ const HEAR=[{e:'☀️',w:'sun',y:1},{e:'🐟',w:'fish',y:0},{e:'🧦',w:'sock',
 let hi=0,hq=[];
 function hear(){hq=shuffle(HEAR.slice());hi=0;say("Smile, keep your teeth close, and let the air hiss out. /s/. Does each word start with the snake sound?");setTimeout(showPic,2600)}
 function showPic(){const p=hq[hi];$('picCard').textContent=p.e;$('picCard').classList.remove('pop');void $('picCard').offsetWidth;$('picCard').classList.add('pop');$('picWord').textContent=p.w;$('hearCount').textContent=`${hi+1} of ${hq.length}`;say(p.w+'. Does '+p.w+' start with the snake sound?')}
-$('picCard').onclick=()=>say(hq[hi].w);
+$('picCard').onclick=()=>say(hq[hi].w,false);
 let hLock=false;
 function answer(y){if(hLock)return;hLock=true;const p=hq[hi];
   if(!!p.y===y){sfx('good');say(p.y?`Yes! ${p.w} starts with the snake sound.`:`Right! ${p.w} does not start with the snake sound.`)}
@@ -683,7 +722,7 @@ function form(){round=0;user=[];drawTrace();say("Watch me first. Tap show me. Th
 const TL=[['s','/s/'],['a','/a/'],['t','/t/']];let tapped=new Set();
 function use(){tapped=new Set();$('readOut').textContent='';$('readIt').disabled=true;$('readIt').style.display='';$('letterDone').style.display='none';
   $('tiles').innerHTML=TL.map(([l],i)=>`<button class="tile" data-i="${i}">${l}</button>`).join('');
-  $('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sfx('tap');say(TL[i][1]);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),600);tapped.add(i);if(tapped.size===3)$('readIt').disabled=false});
+  $('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sfx('tap');say(TL[i][1],false);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),600);tapped.add(i);if(tapped.size===3)$('readIt').disabled=false});
   say("You already know {a} and {t}. Tap each letter, then read the word!")}
 $('readIt').onclick=()=>{const ts=[...$('tiles').children];ts.forEach((t,i)=>setTimeout(()=>{t.classList.add('lit');sfx('tap')},i*450));
   setTimeout(()=>{ts.forEach(t=>t.classList.remove('lit'));$('readOut').innerHTML='sat 🐍🪨';say("/s/ /a/ /t/. Sat! Sam the snake sat on a rock. You read your first word with {s}!");$('readIt').style.display='none';$('letterDone').style.display=''},1500)};
@@ -695,7 +734,7 @@ init.count=()=>{cr=0;countRound()};
 function countRound(){const n=CR[cr];let c=0;$('nums').innerHTML='';
   say(`Help me count my acorns! Tap each one and count out loud.`,$('countSay'));
   $('acorns').innerHTML=Array.from({length:n},()=>`<button class="acorn">🌰</button>`).join('');
-  $('acorns').querySelectorAll('.acorn').forEach(a=>a.onclick=()=>{if(a.classList.contains('c'))return;c++;a.classList.add('c');a.insertAdjacentHTML('beforeend',`<b>${c}</b>`);sfx('tap');say(String(c));
+  $('acorns').querySelectorAll('.acorn').forEach(a=>a.onclick=()=>{if(a.classList.contains('c'))return;c++;a.classList.add('c');a.insertAdjacentHTML('beforeend',`<b>${c}</b>`);sfx('tap');say(String(c),false);
     if(c===n)setTimeout(()=>{say('How many acorns are there?',$('countSay'));$('nums').innerHTML=shuffle([n-1,n,n+1]).map(v=>`<button class="num pop">${v}</button>`).join('');
       $('nums').querySelectorAll('.num').forEach(b=>b.onclick=()=>{if(+b.textContent===n){sfx('good');say(`Yes! ${n} acorns.`,$('countSay'));cr++;setTimeout(()=>cr<CR.length?countRound():completeStop('count'),1600)}else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say("Let's count them again together.")}})},700)})}
 
@@ -774,14 +813,14 @@ function safRound(){sTarget=['s','a','t','m'][Math.floor(Math.random()*4)];const
       if(!sLeft){say(`All the sheep are home!`,$('safSay'));setTimeout(safRound,2200)}}
       else{sfx('bad');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);say(`Baa! Not that one. Listen again. ${SOUNDS[sTarget]}`)}};
     f.appendChild(d)});
-  say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`);$('safSay').innerHTML=`Listen: <b>${SHOW[sTarget]}</b>. Find the sheep that make that sound.`}
+  say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`)}
 $('safHear').onclick=()=>say(`Listen. ${SOUNDS[sTarget]} Find the sheep that make that sound.`);
 
 /* bubble play */
 init.bubbles=()=>{startExTime();bpRound()};
 function bpRound(){const t=['s','a','t','m'][Math.floor(Math.random()*4)];const look={s:['z','c','5'],a:['o','e','d'],t:['f','l','i'],m:['n','w','h']}[t];
   const letters=[t,t,t,t.toUpperCase(),...look,...look.slice(0,2),'x'];
-  say(`Listen. ${SOUNDS[t]} Pop the bubbles that make that sound.`);$('bpSay').innerHTML=`Listen: <b>${SHOW[t]}</b>. Pop the bubbles that make that sound.`;
+  say(`Listen. ${SOUNDS[t]} Pop the bubbles that make that sound.`);
   requestAnimationFrame(()=>makeBubbles($('bpField'),letters,t,()=>{say('Pop pop pop! Here come more bubbles.');setTimeout(bpRound,1500)}))}
 
 /* ---------- parent ---------- */
