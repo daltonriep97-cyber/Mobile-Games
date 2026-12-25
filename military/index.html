@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Military Games"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta charset="utf-8"><script>window.PS_CONFIG=null;window.PS_GAMES={"treehouse": {"name": "Pip's Treehouse", "emoji": "🦉", "key": "pips-treehouse-v1"}, "bubble-bay": {"name": "Bubble Bay", "emoji": "🐠", "key": "bubblebay-3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "sunny-patch": {"name": "Sunny Patch Farm", "emoji": "🌻", "key": "sunnypatch3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "yarn-hop": {"name": "Yarn Hop", "emoji": "🧶", "key": "yarnhop.v1", "score": {"kind": "len", "field": "done", "label": "Puzzles solved", "unit": ""}}, "pebble-roll": {"name": "Pebble Roll", "emoji": "🔮", "key": "pebbleroll.v1", "score": {"kind": "sumlen", "field": "got", "label": "Gems found", "unit": "gems"}}, "rocket-rodeo": {"name": "Rocket Rodeo", "emoji": "🚀", "key": "rocketrodeo.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}, "pixel-paint": {"name": "Pip's Pixel Paint", "emoji": "🎨", "key": "pixelpaint.v1"}, "overclock": {"name": "Overclock", "emoji": "🛰️", "key": "overclock.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}, "sky-warden": {"name": "Sky Warden", "emoji": "🛩️", "key": "skywarden.v1", "score": {"kind": "max", "field": "best", "label": "Best mission score", "unit": ""}}, "wiggle-king": {"name": "Wiggle King", "emoji": "🐍", "key": "wiggleking.v1", "score": {"kind": "max", "field": "best", "label": "Biggest snake", "unit": ""}}};window.PS_SLUG=null;</script><script src="../player-save.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Military Games</title>
+<link rel="icon" href="../assets/favicon.png">
+<meta name="theme-color" content="#11180f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:"Chakra Petch",system-ui,sans-serif;color:#d8e6cf;min-height:100vh;overflow-x:hidden;
+ -webkit-user-select:none;user-select:none;
+ background:radial-gradient(ellipse at 50% -10%,#3c5634 0,#1a2616 45%,#0b100a 100%);
+ padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 120px max(24px,env(safe-area-inset-left))}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+ background:repeating-linear-gradient(0deg,rgba(150,200,140,.06) 0 1px,transparent 1px 48px),
+ repeating-linear-gradient(90deg,rgba(150,200,140,.06) 0 1px,transparent 1px 48px)}
+body:after{content:"";position:fixed;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;z-index:-1;pointer-events:none;
+ background:conic-gradient(from 0deg,rgba(120,220,120,.16),transparent 12%);border-radius:50%;animation:sweep 6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.top{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto 26px}
+.back{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:26px;
+ background:rgba(216,230,207,.1);border:1px solid rgba(216,230,207,.25);-webkit-tap-highlight-color:transparent}
+h1{font-size:clamp(32px,6vw,58px);font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#e6f2dc;
+ text-shadow:0 0 18px rgba(140,220,120,.35)}
+.sub{max-width:1100px;margin:-14px auto 26px;letter-spacing:3px;font-size:14px;color:#8fae84;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;max-width:1100px;margin:0 auto}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ aspect-ratio:1;border-radius:22px;text-decoration:none;color:#fff;overflow:hidden;
+ background:linear-gradient(160deg,var(--a),var(--b));border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 10px 0 rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45),inset 0 -12px 24px rgba(0,0,0,.25);
+ transition:transform .12s;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:var(--d);-webkit-tap-highlight-color:transparent}
+.tile:before{content:"";position:absolute;left:8%;right:8%;top:5%;height:40%;border-radius:18px;
+ background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
+.tile:after{content:"";position:absolute;inset:10px;border-radius:14px;pointer-events:none;
+ background:linear-gradient(#fff,#fff) left top/18px 2px no-repeat,linear-gradient(#fff,#fff) left top/2px 18px no-repeat,
+ linear-gradient(#fff,#fff) right top/18px 2px no-repeat,linear-gradient(#fff,#fff) right top/2px 18px no-repeat,
+ linear-gradient(#fff,#fff) left bottom/18px 2px no-repeat,linear-gradient(#fff,#fff) left bottom/2px 18px no-repeat,
+ linear-gradient(#fff,#fff) right bottom/18px 2px no-repeat,linear-gradient(#fff,#fff) right bottom/2px 18px no-repeat;opacity:.55}
+.tile:active{transform:translateY(8px) scale(.97);box-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.3)}
+.art{margin-top:10px;font-size:clamp(80px,12vw,116px);line-height:1;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.name{line-height:1.1;font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:0 12px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="../" aria-label="All games">🏠</a><h1>Military Games</h1></div>
+<div class="sub">Pick any mission. Each game keeps its own progress.</div>
+<div class="grid">
+<a class="tile" href="../overclock/" style="--a:#3fd6b4;--b:#1b4f5a;--d:0.00s"><span class="art">🛰️</span><span class="name">Overclock</span></a>
+<a class="tile" href="../sky-warden/" style="--a:#ffb03a;--b:#5a3a12;--d:0.07s"><span class="art">🛩️</span><span class="name">Sky Warden</span></a>
+</div>
+</body>
+</html>

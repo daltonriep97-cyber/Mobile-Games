@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Overclock"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta charset="utf-8"><script>window.PS_CONFIG=null;window.PS_GAMES={"treehouse": {"name": "Pip's Treehouse", "emoji": "🦉", "key": "pips-treehouse-v1"}, "bubble-bay": {"name": "Bubble Bay", "emoji": "🐠", "key": "bubblebay-3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "sunny-patch": {"name": "Sunny Patch Farm", "emoji": "🌻", "key": "sunnypatch3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "yarn-hop": {"name": "Yarn Hop", "emoji": "🧶", "key": "yarnhop.v1", "score": {"kind": "len", "field": "done", "label": "Puzzles solved", "unit": ""}}, "pebble-roll": {"name": "Pebble Roll", "emoji": "🔮", "key": "pebbleroll.v1", "score": {"kind": "sumlen", "field": "got", "label": "Gems found", "unit": "gems"}}, "rocket-rodeo": {"name": "Rocket Rodeo", "emoji": "🚀", "key": "rocketrodeo.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}, "pixel-paint": {"name": "Pip's Pixel Paint", "emoji": "🎨", "key": "pixelpaint.v1"}, "overclock": {"name": "Overclock", "emoji": "🛰️", "key": "overclock.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}};window.PS_SLUG="overclock";</script><script src="../player-save.js"></script>
+<head><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Overclock"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta charset="utf-8"><script>window.PS_CONFIG=null;window.PS_GAMES={"treehouse": {"name": "Pip's Treehouse", "emoji": "🦉", "key": "pips-treehouse-v1"}, "bubble-bay": {"name": "Bubble Bay", "emoji": "🐠", "key": "bubblebay-3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "sunny-patch": {"name": "Sunny Patch Farm", "emoji": "🌻", "key": "sunnypatch3d-v1", "score": {"kind": "earned", "field": "coins", "label": "Total coins earned", "unit": "coins"}}, "yarn-hop": {"name": "Yarn Hop", "emoji": "🧶", "key": "yarnhop.v1", "score": {"kind": "len", "field": "done", "label": "Puzzles solved", "unit": ""}}, "pebble-roll": {"name": "Pebble Roll", "emoji": "🔮", "key": "pebbleroll.v1", "score": {"kind": "sumlen", "field": "got", "label": "Gems found", "unit": "gems"}}, "rocket-rodeo": {"name": "Rocket Rodeo", "emoji": "🚀", "key": "rocketrodeo.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}, "pixel-paint": {"name": "Pip's Pixel Paint", "emoji": "🎨", "key": "pixelpaint.v1"}, "overclock": {"name": "Overclock", "emoji": "🛰️", "key": "overclock.v1", "score": {"kind": "max", "field": "best", "label": "Farthest flight", "unit": "m"}}, "sky-warden": {"name": "Sky Warden", "emoji": "🛩️", "key": "skywarden.v1", "score": {"kind": "max", "field": "best", "label": "Best mission score", "unit": ""}}, "wiggle-king": {"name": "Wiggle King", "emoji": "🐍", "key": "wiggleking.v1", "score": {"kind": "max", "field": "best", "label": "Biggest snake", "unit": ""}}};window.PS_SLUG="overclock";</script><script src="../player-save.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Overclock</title>
@@ -236,7 +236,44 @@ function fresh(){return{cr:0,zone:0,unlocked:1,best:[0,0,0,0],cleared:[false,fal
  paint:'olive',ex:'std',own:{paint:['olive'],ex:['std']},sens:1,invert:false,sound:true,quality:'high',flights:0,kills:0,seenHint:false}}
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 S.lv=Object.assign(fresh().lv,S.lv);S.crew=Object.assign(fresh().crew,S.crew);S.own=Object.assign(fresh().own,S.own);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
+
+/* ================= account save (Claude artifact db; survives republishes) ================= */
+let cloudRef=null,cloudReady=false,cloudTimer=0;
+function cloudPush(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudRef.set({s:JSON.stringify(S),t:S.t||Date.now()}).catch(()=>{})},1200)}
+function loadState(o){S=Object.assign(fresh(),o);S.lv=Object.assign(fresh().lv,S.lv);S.crew=Object.assign(fresh().crew,S.crew);S.own=Object.assign(fresh().own,S.own);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function whenHangar(fn){if(typeof phase!=='undefined'&&phase==='hangar')fn();else setTimeout(()=>whenHangar(fn),1000)}
+async function cloudInit(){try{
+ if(!window.claude||!window.claude.use)return;
+ const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+ const id=await user.id();if(!id)return;
+ const ref=db.doc('data/users/'+id+'/overclock');const snap=await ref.get();
+ if(snap.metadata&&snap.metadata.fromCache)return;
+ const remote=snap.exists?snap.data():null;
+ whenHangar(()=>{cloudRef=ref;
+  if(remote&&remote.s&&(!S.t||(remote.t||0)>S.t)){try{loadState(JSON.parse(remote.s));applyZone();buildRocket();refreshHome()}catch(e){}}
+  cloudReady=true;
+  if(!remote||(S.t||0)>(remote.t||0))cloudPush();
+  if(!remote&&!S.restoreSeen&&!S.cleared[0])restoreOffer();
+ });
+}catch(e){}}
+
+/* one-time restore for progress lost before account saves existed */
+const RESTORE=[null,
+ {engine:8,fuel:9,fins:1,wings:4,frame:1},
+ {engine:19,fuel:21,fins:2,wings:5,frame:5,boost:5},
+ {engine:24,fuel:23,fins:4,wings:5,frame:5,boost:5,ramjet:5}];
+function restoreOffer(){const opts=ZONES.map((z,i)=>z.ready?`<button class="btn" style="margin-top:8px;width:100%" data-restore="${i+1}">I beat ${z.name}${i?' too':''}</button>`:'').join('');
+ modal(`<h2>Restore Progress</h2><div class="sub">Saves now follow your Claude account</div>
+ <p style="text-align:center;line-height:1.5">An update wiped earlier saves. Pick the last zone you cleared and your rocket, zones and clear bonuses come back. You can find this later in Settings.</p>
+ ${opts}<div class="mb"><button class="btn ghost" data-restore="0">Start fresh</button></div>`)}
+function restore(k){S.restoreSeen=true;
+ if(k>0){const lv=RESTORE[k];for(const id in lv)S.lv[id]=Math.max(S.lv[id],lv[id]);
+  for(let i=0;i<k;i++){if(!S.cleared[i])S.cr+=1500*(i+1);S.cleared[i]=true;S.best[i]=Math.max(S.best[i],ZONES[i].finish)}
+  const open=Math.min(k+1,ZONES.filter(z=>z.ready).length);S.unlocked=Math.max(S.unlocked,open);S.zone=open-1;S.flights=Math.max(S.flights,3)}
+ save();closeModal();applyZone();buildRocket();refreshHome()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-restore]');if(!b)return;const v=b.dataset.restore;if(v==='open')restoreOffer();else restore(+v)});
 const disc=()=>1-.04*S.crew.mechanic;
 const coreCost=(c,l)=>Math.round(c.base*Math.pow(c.g,l)*disc());
 const partCost=(p,l)=>l>=5?Infinity:Math.round(p.base*PART_MULT[l]*disc());
@@ -1114,6 +1151,7 @@ function settings(){modal(`<h2>Settings</h2><div class="sub">Overclock</div>
  <div class="set"><span>Invert up / down</span><button class="btn ghost tog" data-set="invert">${S.invert?'ON':'OFF'}</button></div>
  <div class="set"><span>Sound</span><button class="btn ghost tog" data-set="sound">${S.sound?'ON':'OFF'}</button></div>
  <div class="set"><span>Graphics</span><button class="btn ghost tog" data-set="quality">${S.quality==='low'?'FAST':'HIGH'}</button></div>
+ <div class="set"><span>Restore lost progress</span><button class="btn ghost tog" data-restore="open">RESTORE</button></div>
  <div class="set"><span>Reset progress</span><button class="btn ghost tog" data-set="reset">RESET</button></div>
  <div class="mb"><button class="btn" data-m="close">Done</button></div>`)}
 
@@ -1145,7 +1183,7 @@ const clock=new THREE.Clock();let simTime=0;
 function tick(dt){simTime+=dt;updateFar(camera.position.x,camera.position.z);updateChunks(phase==='fly'||phase==='boom'?R.pos.x:0,phase==='fly'||phase==='boom'?R.pos.z:0,1);update(dt,simTime)}
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());if(!paused){tick(dt);renderer.render(scene,camera)}}
 setQuality();
-applyZone();buildRocket();refreshHome();
+applyZone();buildRocket();refreshHome();cloudInit();
 camPos.set(Math.sin(hangarAng)*21,DECK+7,-2+Math.cos(hangarAng)*21);
 frame();
 
@@ -1160,5 +1198,5 @@ window.__oc={S:()=>S,R:()=>R,sim,simBest,stats,launch,
  render(){renderer.render(scene,camera)},showReport,collect,hgt,applyZone,zt:()=>Z.key,cityCell};
 
 </script>
-<a id="hub-home" href="../" aria-label="All games" style="position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483647;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:24px;-webkit-tap-highlight-color:transparent">🏠</a></body>
+<a id="hub-home" href="../military/" aria-label="All games" style="position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483647;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:24px;-webkit-tap-highlight-color:transparent">🏠</a></body>
 </html>
