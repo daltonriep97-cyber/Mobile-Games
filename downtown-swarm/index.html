@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Downtown Swarm"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="icon" href="../assets/favicon.png">
+<title>Downtown Swarm</title>
+<meta name="claude:search" content="A playable 3D third-person shooter for phones. The player is one of five armoured soldiers in a hazy downtown who destroys three giant ant nests and then clears the swarm. Played sideways with four touch control styles, ten weapons, special abilities, a radar, and buildings that collapse when their supports are shot out. Realistic wet streets with reflections, with a lighter picture setting for slower phones. Also: giant bug shooter, city defence game, destruction game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3f0e8;--soft:#c9cdc9;--plate:rgba(18,24,28,.72);--line:rgba(243,240,232,.34);--teal:#5fe0e6;--hot:#ff8a2b;--red:#f0402e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#8f9a9d;color:var(--ink);font:500 16px/1.4 "Saira Semi Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}.turned #app{left:100vw;transform:rotate(90deg)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,20,10,.75))}
+#hud{position:absolute;inset:10px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#hud button{pointer-events:auto}
+#tl{position:absolute;left:0;top:0;width:min(46%,240px)}
+#goal{font:700 22px/1.05 "Saira Condensed",sans-serif}#sub{font-size:14px;color:var(--soft);margin:2px 0 7px}
+.hp{height:12px;background:rgba(10,14,16,.7);border-radius:3px;overflow:hidden}.hp i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
+#hpn{font:600 15px/1.3 "Saira Condensed",sans-serif}
+#spd{font:600 14px/1.2 "Saira Condensed",sans-serif;color:var(--soft)}
+#radar{position:absolute;right:0;top:0;width:108px;height:108px}
+#pause{position:absolute;right:118px;top:0;width:44px;height:44px;border-radius:8px;background:var(--plate);display:grid;place-items:center}
+#pause::before{content:"";width:14px;height:16px;border:solid var(--ink);border-width:0 5px}
+#cross{position:absolute;left:50%;top:44%;width:0;height:0}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000}#cross i:nth-child(1){width:2px;height:9px;left:-1px;top:-17px}#cross i:nth-child(2){width:2px;height:9px;left:-1px;top:8px}#cross i:nth-child(3){width:9px;height:2px;top:-1px;left:-17px}#cross i:nth-child(4){width:9px;height:2px;top:-1px;left:8px}
+#cross.on i{background:var(--hot)}#cross.shut::after{content:"Blocked";position:absolute;top:18px;left:-40px;width:80px;text-align:center;font-size:13px}
+#mark{position:absolute;left:-12px;top:-12px;width:24px;height:24px;opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%)}
+#dir{position:absolute;left:50%;top:44%;width:0;height:0;opacity:0}#dir::before{content:"";position:absolute;left:-34px;top:-112px;width:68px;height:22px;border-top:7px solid var(--red);border-radius:50%}
+#say{position:absolute;left:50%;top:23%;transform:translateX(-50%);width:max-content;max-width:84%;text-align:center;font:700 25px/1.1 "Saira Condensed",sans-serif;opacity:0;transition:opacity .3s}
+.nest{position:absolute;left:0;top:0;font:600 14px/1.1 "Saira Condensed",sans-serif;text-align:center;width:70px;margin:-40px 0 0 -35px}.nest::before{content:"";display:block;width:11px;height:11px;background:var(--hot);transform:rotate(45deg);margin:0 auto 6px}.nest u{display:block;height:4px;background:rgba(0,0,0,.6);width:44px;margin:3px auto 0}.nest u b{display:block;height:100%;background:var(--hot)}
+</style>
+<div id="app"><canvas id="c" aria-label="3D city view. Drag to look."></canvas><div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="tl"><div id="goal"></div><div id="sub"></div><div class="hp"><i id="hpb"></i></div><div id="hpn"></div><div id="fuel" hidden><i></i></div><div id="spd"></div></div>
+  <button id="pause" aria-label="Pause"></button><canvas id="radar" aria-label="Radar"></canvas>
+  <div id="marks"></div><div id="dir"></div><div id="cross"><i></i><i></i><i></i><i></i><span id="mark"></span></div><div id="say" role="status"></div>
+  <style>
+  #pad{position:absolute;inset:0}
+  #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;left:80px;bottom:28px;border-radius:50%;border:2px solid var(--line);background:rgba(18,24,28,.22);pointer-events:none}
+  #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(243,240,232,.5)}
+  #btns{position:absolute;right:0;bottom:0;width:240px;height:190px;pointer-events:none}
+  #btns button{position:absolute;border-radius:50%;background:var(--plate);box-shadow:inset 0 0 0 2px var(--line);width:58px;height:58px;padding:0;font:600 14px/1 "Saira Condensed",sans-serif;text-shadow:none}
+  #btns button.down{background:rgba(95,224,230,.55)}
+  #btns #fire{width:92px;height:92px;right:8px;bottom:20px;background:rgba(240,64,46,.62);font-size:19px}#btns #fire.down{background:rgba(255,138,43,.9)}
+  #btns{transform:scale(var(--bs,1));transform-origin:100% 100%}#jump{right:112px;bottom:0}#load{right:180px;bottom:0;}#sent{right:114px;bottom:68px}#btns #zoom{right:64px;bottom:128px}#btns button.live{box-shadow:inset 0 0 0 3px var(--teal)}
+  #stick2{display:none}.s2 #btns2{display:block}#btns2{display:none;position:absolute;left:0;bottom:176px}#btns2 button{width:74px;height:74px;border-radius:50%;background:rgba(240,64,46,.62);box-shadow:inset 0 0 0 2px var(--line);font:600 17px/1 "Saira Condensed",sans-serif;display:block}#btns2 .down{background:rgba(255,138,43,.9)}.lefty #btns2{left:auto;right:0}.short #btns2{bottom:150px}
+  .s3 #stick2{display:block;position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;right:14px;bottom:22px;border-radius:50%;border:2px solid var(--line);background:rgba(18,24,28,.22);pointer-events:none}#stick2 i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(243,240,232,.5)}#stick2.hot i{background:var(--hot)}.s3 #fire,.s0 #fire{display:none}.s3 #btns{right:0;bottom:150px;width:160px;height:130px}.s3 #btns #jump{right:0;bottom:0}.s3 #btns #sent{right:64px;bottom:0}.s3 #btns #load{right:128px;bottom:0}.s3 #btns #zoom{right:64px;bottom:62px}.s3 #btns #swap{bottom:62px}.s3 #gun{bottom:8px;right:150px}.s0 #btns #jump{right:8px;bottom:14px;width:76px;height:76px}.lefty.s3 #stick2{right:auto;left:76px}
+  #fuel{height:6px;background:rgba(10,14,16,.7);border-radius:3px;margin:2px 0 4px;overflow:hidden}#fuel i{display:block;height:100%;background:var(--hot)}
+  #btns #swap{right:0;bottom:120px;width:58px}
+  #gun{position:absolute;right:0;bottom:196px;text-align:right;font:700 20px/1 "Saira Condensed",sans-serif;pointer-events:none}#gun b{font-size:30px;font-weight:700;display:block}#gun small{display:block;font:500 14px/1.2 "Saira Semi Condensed",sans-serif;color:var(--soft)}
+  #re{height:4px;width:96px;margin:5px 0 0 auto;background:rgba(0,0,0,.5)}#re i{display:block;height:100%;background:var(--teal);width:0}
+  .lefty #btns{right:auto;left:0;transform:scaleX(-1) scale(var(--bs,1));transform-origin:0 100%}.lefty #btns{transform-origin:50% 100%}.lefty #btns button{transform:scaleX(-1)}.lefty #gun{right:auto;left:0;text-align:left}.lefty #re{margin-left:0}.lefty #stick{left:auto;right:18px}
+  .short #gun{right:250px;bottom:4px}.lefty.short #gun{left:250px;right:auto}
+  .desk #btns,.desk #stick{display:none}.desk #gun{bottom:8px}
+  </style>
+  <div id="pad"><div id="stick"><i></i></div><div id="stick2"><i></i></div><div id="btns2"><button id="fire2">Fire</button></div><div id="gun"><small id="alt"></small><span id="gn"></span><b id="am"></b><div id="re"><i></i></div></div>
+  <div id="btns"><button id="fire">Fire</button><button id="jump">Jump</button><button id="load">Reload</button><button id="sent">Special</button><button id="zoom">Aim</button><button id="swap">Swap</button></div></div>
+</div>
+<style>
+.sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:linear-gradient(180deg,rgba(14,19,22,.1),rgba(14,19,22,.55) 40%,rgba(14,19,22,.94));overflow-y:auto;touch-action:auto}
+.sheet>div{width:100%;max-width:560px;margin:auto auto 0}
+.sheet h1,.sheet h2{font:700 clamp(44px,13vw,68px)/.92 "Saira Condensed",sans-serif;margin:0 0 8px;text-wrap:balance}.sheet h2{font-size:44px}
+.sheet p{margin:0 0 14px;max-width:46ch}
+.guns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.guns button{min-height:66px;border-radius:6px;background:rgba(243,240,232,.12);text-align:left;padding:8px 12px;touch-action:manipulation}.guns button b{display:block;font:700 20px/1.1 "Saira Condensed",sans-serif}.guns button span{font-size:14px;line-height:1.2;display:block}
+.guns button[aria-pressed=true]{background:var(--teal);color:#07191b}
+.go{display:block;width:100%;min-height:56px;border-radius:6px;background:var(--hot);color:#1d0f03;font:700 24px/1 "Saira Condensed",sans-serif;margin-top:8px;touch-action:manipulation}.go.two{background:rgba(243,240,232,.16);color:var(--ink);min-height:48px;font-size:19px}
+.how{font-size:14px;color:var(--soft)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px}.opt input[type=range]{width:46%;height:44px;accent-color:var(--teal)}.opt input[type=checkbox]{width:26px;height:26px;accent-color:var(--teal)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:0 0 12px}dt{font-size:14px;color:var(--soft)}dd{margin:0;font:700 27px/1 "Saira Condensed",sans-serif}dl div{display:flex;flex-direction:column-reverse}
+.row{display:grid;gap:6px;margin:0 0 6px}#heroes{grid-template-columns:repeat(5,minmax(0,1fr))}#guns{grid-template-columns:repeat(5,minmax(0,1fr))}.ctl{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row button,.step button{min-height:44px;border-radius:5px;background:rgba(243,240,232,.14);padding:4px 5px;font:600 15px/1.05 "Saira Condensed",sans-serif;touch-action:manipulation}.row button[aria-pressed=true]{background:var(--teal);color:#07191b}#heroes button[aria-pressed=true]{background:var(--hot);color:#1d0f03}
+.sheet .t{font-size:14px;line-height:1.25;color:var(--soft);margin:0 0 9px;max-width:none}.sheet h3{font:600 15px/1.2 "Saira Condensed",sans-serif;margin:0 0 4px}
+.step{display:flex;align-items:center;gap:8px}.step button{width:44px;font-size:22px}.step b{min-width:46px;text-align:center;font:600 16px/1 "Saira Condensed",sans-serif}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two2 .go{margin:0}
+.wide .sheet>div{max-width:760px;margin:auto}.wide .sheet h2{font-size:34px}.wide #menu,.wide #end{background:rgba(14,19,22,.82)}
+.wide #start{background:linear-gradient(90deg,rgba(14,19,22,.93),rgba(14,19,22,.86) 46%,rgba(14,19,22,0) 66%);padding:12px 18px}.wide #start>div{width:58%;max-width:640px;margin:auto auto auto 0}.wide #start h1{font-size:30px;margin:0 0 6px}
+@media(max-width:480px){body:not(.wide) .opts{grid-template-columns:minmax(0,1fr)}body:not(.wide) #start h1{font-size:38px}}
+.short #say{top:15%}.sheet{justify-content:flex-start}
+.short #start h1,.short #how,.short #menu h2{display:none}.short .sheet{padding:8px 16px}.short .row button,.short .step button{min-height:37px;font-size:14px;padding:2px 4px}.short .row{gap:5px;margin-bottom:4px}.short .sheet .t{margin-bottom:5px;font-size:13px}.short .opt{min-height:40px}.short .go{min-height:42px;font-size:20px;margin-top:4px}.short .two2 .go{margin:0}.short .sheet h3{margin-bottom:2px}
+</style>
+<section class="sheet" id="start"><div><h1>Downtown Swarm</h1>
+<div class="row" id="heroes" role="group" aria-label="Soldier"></div><p class="t" id="hinfo"></p>
+<h3 id="wh"></h3><div class="row" id="guns" role="group" aria-label="Weapons"></div><p class="t" id="ginfo"></p>
+<h3 id="how">Controls</h3><div class="row ctl" id="ctl" role="group" aria-label="Controls"></div><p class="t" id="cinfo"></p><button class="go" id="play">Loading the city</button></div></section>
+<section class="sheet" id="menu" hidden><div><h2>Paused</h2><div class="row ctl" id="ctl2" role="group" aria-label="Controls"></div><p class="t" id="cinfo2"></p>
+<div class="opts"><div class="opt">Look speed<span class="step"><button id="sens-" aria-label="Slower">−</button><b id="sensv"></b><button id="sens+" aria-label="Faster">+</button></span></div>
+<div class="opt">Button size<span class="step"><button id="size-" aria-label="Smaller">−</button><b id="sizev"></b><button id="size+" aria-label="Bigger">+</button></span></div>
+<label class="opt" for="side">Play sideways<input id="side" type="checkbox"></label>
+<label class="opt" for="assist">Aim help<input id="assist" type="checkbox"></label>
+<label class="opt" for="lefty">Left-handed layout<input id="lefty" type="checkbox"></label>
+<label class="opt" for="inv">Flip up and down<input id="inv" type="checkbox"></label>
+<label class="opt" for="shake">Screen shake<input id="shake" type="checkbox"></label>
+<label class="opt" for="snd">Sound<input id="snd" type="checkbox"></label>
+<label class="opt" for="ultra">Ultra picture (reloads)<input id="ultra" type="checkbox"></label>
+<label class="opt" for="fps">Show speed<input id="fps" type="checkbox"></label></div>
+<p class="t" id="perf"></p><div class="two2"><button class="go" id="resume">Resume</button><button class="go two" id="again">Restart</button></div></div></section>
+<section class="sheet" id="end" hidden><div><h2 id="et"></h2><p id="ep"></p><dl id="es"></dl><p class="t" id="ef"></p><div class="two2"><button class="go" id="replay">Play again</button><button class="go two" id="kit">Change soldier</button></div></div></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="ultra.js"></script>
+<script src="models.js"></script>
+<script src="city.js"></script>
+<script src="game.js"></script>
+</body></html>
