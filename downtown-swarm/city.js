@@ -20,7 +20,7 @@ class City {
   build() {
     for (const b of this.list) if (b.mesh) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); }
     if (this.shell) this.scene.remove(this.shell);
-    this.map.fill(-1); this.H.fill(0); this.list = []; this.blocks = []; this.fallen = 0; this.parks = []; this.solidDirty = true; this.shadowDirty = true; this.heapDirty = true;
+    this.map.fill(-1); this.H.fill(0); this.base = null; this.list = []; this.blocks = []; this.fallen = 0; this.parks = []; this.solidDirty = true; this.shadowDirty = true; this.heapDirty = true;
     const walls = ['#8c5a47', '#a3917a', '#7d8486', '#74493b', '#9a9288', '#66717a', '#b0a08a'];
     const put = (x, z, w, d, h) => { const n = w * d * h, b = { x, z, w, d, h, n, left: n, hp: null, id: this.list.length, col: lin(walls[Math.random() * walls.length | 0]), style: h > 7 ? 1 : Math.random() < .3 ? 1 : 0, seed: Math.random() * 90 | 0, top: new Int8Array(w * d).fill(h), awake: false, unstable: 0 }; this.list.push(b); for (let i = 0; i < w * C; i++) for (let k = 0; k < d * C; k++) this.map[(x + i + HALF) + GW * (z + k + HALF)] = b.id; };
     for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) {
@@ -37,6 +37,15 @@ class City {
     this.list.forEach((b, i) => { const D = [b.w * C, b.h * C, b.d * C]; M.setMatrixAt(i, this.m4.compose(this.v.set(b.x + D[0] / 2, D[1] / 2, b.z + D[2] / 2), this.q.identity(), new T.Vector3(...D))); at(i, [0, D[1] / 2, 0], D, D, b); });
     sky.forEach(([x, z, w, d, h], k) => { const i = this.list.length + k, D = [w, h, d]; M.setMatrixAt(i, this.m4.compose(this.v.set(x, h / 2, z), this.q.identity(), new T.Vector3(...D))); at(i, [0, h / 2, 0], D, D, { col: lin(walls[k % 7]), style: k % 3 ? 1 : 0, seed: k }); });
     this.scene.add(M); this.floors = this.list.length;
+  }
+  /* Open country: hills in place of streets, and a few small buildings on flat pads */
+  wild(L) {
+    for (const b of this.list) if (b.mesh) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); } if (this.shell) this.scene.remove(this.shell);
+    this.map.fill(-1); this.list = []; this.blocks = []; this.fallen = 0; this.parks = []; this.solidDirty = this.shadowDirty = true; this.heapDirty = false; this.hg.setDrawRange(0, 0);
+    for (let k = 0; k < HN; k++) for (let i = 0; i < HN; i++) this.H[i + HN * k] = L.h(i * 2 - HALF, k * 2 - HALF); for (const [x, z, w, d] of L.huts) for (let k = 0; k < HN; k++) for (let i = 0; i < HN; i++) { const a = i * 2 - HALF, b = k * 2 - HALF, q = Math.hypot(Math.max(x - a, 0, a - x - w * C), Math.max(z - b, 0, b - z - d * C)); if (q < 9) this.H[i + HN * k] *= q < 3 ? 0 : (q - 3) / 6; } this.base = this.H.slice();
+    const cols = [['#b59a78', '#a4604a', '#c2ad8c'], ['#6e4c31', '#5d402b', '#7a5636']][L.wood]; L.huts.forEach(([x, z, w, d, h, st], j) => { const n = w * d * h, b = { x, z, w, d, h, n, left: n, hp: null, id: j, col: lin(cols[j % 3]), style: st, seed: 7 + j * 11, top: new Int8Array(w * d).fill(h), awake: false, unstable: 0 }; this.list.push(b); for (let i = 0; i < Math.floor(w * C); i++) for (let k = 0; k < Math.floor(d * C); k++) this.map[(x + i + HALF) + GW * (z + k + HALF)] = j; });
+    const n = Math.max(1, this.list.length), g = this.cube.clone(), at = attrs(g, n), M = new T.InstancedMesh(g, this.mat, n); this.shell = M; M.castShadow = M.receiveShadow = true; M.frustumCulled = false; if (!this.list.length) M.setMatrixAt(0, this.zero);
+    this.list.forEach((b, i) => { const D = [b.w * C, b.h * C, b.d * C]; M.setMatrixAt(i, this.m4.compose(this.v.set(b.x + D[0] / 2, D[1] / 2, b.z + D[2] / 2), this.q.identity(), new T.Vector3(...D))); at(i, [0, D[1] / 2, 0], D, D, b); }); this.scene.add(M);
   }
   at(x, z) { const a = Math.floor(x) + HALF, b = Math.floor(z) + HALF; return a < 0 || b < 0 || a >= GW || b >= GW ? -1 : this.map[a + GW * b]; }
   solid(x, y, z) { const i = this.at(x, z); if (i < 0 || y < 0) return false; const b = this.list[i], cy = y / C | 0; if (cy >= b.h) return false; if (!b.awake) return true; return b.hp[((x - b.x) / C | 0) + b.w * (((z - b.z) / C | 0) + b.d * cy)] > 0; }
@@ -111,7 +120,7 @@ class City {
     if (B.v.length() < 1.6 && hit.length) B.rest += dt; if (B.n < 5 || B.rest > .5 || B.age > 9) { let k = 0; for (const e of B.cells) if (!e.dead && k++ < 6) this.shed(B, e, 2); }
     return B.n > 0;
   }
-  heap(x, z, v) { for (let k = 0; k < 3; k++) { const a = Math.round((x + rnd(-3.6, 3.6) + HALF) / 2), b = Math.round((z + rnd(-3.6, 3.6) + HALF) / 2); if (a < 1 || b < 1 || a > HN - 2 || b > HN - 2) continue; let o = a + HN * b, lo = o; for (const q of [o - 1, o + 1, o - HN, o + HN]) if (this.H[q] < this.H[lo] - .5) lo = q; this.H[lo] = Math.min(3.2, this.H[lo] + v * .52); } this.heapDirty = true; }
+  heap(x, z, v) { for (let k = 0; k < 3; k++) { const a = Math.round((x + rnd(-3.6, 3.6) + HALF) / 2), b = Math.round((z + rnd(-3.6, 3.6) + HALF) / 2); if (a < 1 || b < 1 || a > HN - 2 || b > HN - 2) continue; let o = a + HN * b, lo = o; for (const q of [o - 1, o + 1, o - HN, o + HN]) if (this.H[q] < this.H[lo] - .5) lo = q; this.H[lo] = Math.min(3.2 + (this.base ? this.base[lo] : 0), this.H[lo] + v * .52); } this.heapDirty = true; }
   step(dt) {
     this.tick = (this.tick || 0) + dt; const go = this.tick >= .1; if (go) this.tick -= .1;
     if (go) for (const b of this.list) if (b.awake && b.left > 0 && b.live > 0) { b.live -= .1; this.stress(b, .1); if (b.dirty) { b.dirty = false; this.hold(b); } }
@@ -125,6 +134,7 @@ class City {
     const M = new T.Mesh(g, m); M.frustumCulled = false; M.receiveShadow = true; this.scene.add(M);
   }
   heapDraw() {
+    if (this.base) { this.fx.ground(); return; }
     const H = this.H, g = this.hg, p = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array; let c = 0;
     for (let k = 0; k < HN - 1; k++) for (let i = 0; i < HN - 1; i++) { const o = i + HN * k; if (H[o] + H[o + 1] + H[o + HN] + H[o + HN + 1] > .02) { I[c++] = o; I[c++] = o + HN; I[c++] = o + 1; I[c++] = o + 1; I[c++] = o + HN; I[c++] = o + HN + 1; for (const q of [o, o + 1, o + HN, o + HN + 1]) { p[q * 3 + 1] = H[q] - .03; const a = (H[q - 1] || 0) - (H[q + 1] || 0), b = (H[q - HN] || 0) - (H[q + HN] || 0), l = Math.hypot(a, 4, b); N[q * 3] = a / l; N[q * 3 + 1] = 4 / l; N[q * 3 + 2] = b / l; } } }
     g.setDrawRange(0, c); g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = g.index.needsUpdate = true;
@@ -145,7 +155,7 @@ function facade() {
       float h2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
       float bar(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)-smoothstep(b-w,b+w,x);}
       vec3 paint(){
-        vec3 n=abs(vO);float style=step(99.5,vK.w),seed=floor(mod(vK.w+.25,100.));
+        vec3 n=abs(vO);float hut=step(199.5,vK.w),style=step(99.5,vK.w),seed=floor(mod(vK.w+.25,100.));
         if(n.y>.5){float g=h1(floor(vP.xz*2.));if(vP.y>vD.y-.05&&vO.y>0.){float e=min(vD.x*.5-abs(vP.x),vD.z*.5-abs(vP.z));vec3 r=mix(vec3(.17,.165,.16),vec3(.23,.22,.21),g*.4);return e<.45?vK.rgb*.8:r;}return vec3(.3,.285,.26)*(.75+.3*g);}
         bool xf=n.x>.5;float u=xf?vP.z:vP.x,edge=xf?vD.x*.5-abs(vP.x):vD.z*.5-abs(vP.z),v=vP.y;float fv=fract(v/3.5),fl=floor(v/3.5);
         float w=fwidth(v)/3.5+fwidth(u)/3.5;
@@ -159,7 +169,7 @@ function facade() {
         float dirt=h2(vec2(u*1.9,v*.22)+seed)*.6+h2(vec2(u*.35,v*.3)+seed*2.)*.4;wall*=.80+.34*dirt;if(v>vD.y-.7){win=0.;wall*=1.12-.45*bar(v,vD.y-.66,vD.y-.52,w*3.5);}
         float r=h1(vec2(cu,fl)+seed);vec3 V=normalize(vW-cameraPosition);float up=clamp(.35-V.y*.9,0.,1.);
         vec3 gl=mix(vec3(.035,.05,.06),vec3(.34,.40,.44),up*(.35+.35*r));vec3 rf=reflect(V,vO);gl+=vec3(.20,.22,.23)*smoothstep(.45,.75,h2(rf.xz/(abs(rf.y)+.25)*1.6))*(.25+.75*(1.-abs(dot(V,vO))));gl=mix(gl,style>.5?vec3(.10,.105,.11):vec3(.40,.38,.34),fr_);if(r>.8)gl=mix(gl,vec3(.42,.38,.3),.45);if(r>.965){glow_=vec3(.5,.34,.14)*win;}
-        wall*=mix(.72,1.,smoothstep(0.,5.,v));
+        if(hut>.5){float pl=v*3.3;wall=vK.rgb*(.65+.5*h1(vec2(floor(pl),seed+floor(U/3.1))))*(1.-.5*smoothstep(.86,.97,fract(pl)));win=bar(fract(U/3.5),.33,.67,w)*bar(fv,.38,.72,w);}wall*=mix(.72,1.,smoothstep(0.,5.,v));
         return mix(wall,gl,win);}`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb=paint();').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=glow_;');
   };
