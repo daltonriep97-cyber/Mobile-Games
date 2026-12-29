@@ -32,6 +32,7 @@ On a computer: WASD to move, mouse to aim and fire, Shift to sprint, Space to ju
 | `rides.js` | Tank, SUV, truck, motorbike, helicopter, jet |
 | `campaign.js` | Levels, goals, waves, bosses, difficulty |
 | `start.js` | Starts the game |
+| `stats.js` | Anonymous play tracking (PostHog), off until its `KEY` is filled in |
 | `sounds.mp3`, `voices.mp3` | All sounds and voice lines, with their positions in the `.json` files. Sounds are made by script, voices are computer-made |
 
 There are no image or model files. Tuning numbers are at the top of `game.js`.
