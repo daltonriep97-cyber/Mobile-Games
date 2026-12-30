@@ -2,7 +2,7 @@
    OFF until KEY holds the public project key (starts with phc_). EU projects: change HOST. */
 (function () {
   'use strict';
-  const KEY = '';
+  const KEY = 'phc_CkLLiA38fVbs8ct3JX64MNfkBtkUP9jgreTrubMideij';
   const HOST = 'https://us.i.posthog.com';
   const local = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
   if (!KEY || local || window.HOLD) return;
